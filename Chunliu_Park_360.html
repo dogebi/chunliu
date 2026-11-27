@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><link rel="icon" href="data:,"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>春柳公园 · 360° 装修设计</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#e5e1da;color:#302822;font:14px system-ui,sans-serif}main{display:grid;grid-template-columns:300px 1fr;height:100dvh}aside{padding:30px 22px;background:#fcf9f3;overflow:auto;z-index:2;border-right:1px solid #ddd4c8}small{color:#82634a;letter-spacing:2px}h1{font-size:30px;margin:9px 0}p{line-height:1.65;color:#66594e}hr{border:0;border-top:1px solid #e7ded3;margin:18px 0}button{border:1px solid #dacfc1;padding:9px 11px;background:#fffaf4;border-radius:10px;color:#302822;cursor:pointer;font:inherit}button.on{background:#533c2d;color:white;border-color:#533c2d}button:focus-visible{outline:3px solid #bc8a50}.grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.grid button{text-align:left;display:flex;justify-content:space-between;gap:3px}.grid span{opacity:.73;font-size:11px}.stage{min-width:0;min-height:0;position:relative;overflow:hidden}canvas{display:block;touch-action:none;cursor:grab}.tip{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);padding:8px 12px;background:#fffc;border-radius:20px;white-space:nowrap;pointer-events:none;font-size:12px}.badge{position:absolute;top:14px;left:14px;background:#fffdf4e9;padding:9px 13px;border-radius:12px;pointer-events:none}.muted{font-size:12px}.error{position:absolute;top:40%;width:100%;padding:24px;text-align:center}.modes{display:flex;gap:6px;flex-wrap:wrap}@media(max-width:680px){main{grid-template-columns:1fr;grid-template-rows:minmax(330px,62dvh) auto;height:auto}.stage{grid-row:1}aside{padding:16px}.grid{grid-template-columns:repeat(3,1fr)}h1{font-size:23px}hr{margin:11px 0}.tip{bottom:9px}}
-.solar{background:#f2e9dc;padding:11px;border-radius:12px}.solar select,.solar input[type=number]{border:1px solid #d6c5b2;border-radius:6px;padding:4px;background:#fffaf4;color:inherit;width:72px}.solar label{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:5px 0}.solar input[type=range]{width:100%;accent-color:#93643e}.solar p{margin:5px 0}.solar details{margin-top:7px}canvas:focus-visible{outline:3px solid #bc8a50;outline-offset:-3px}.towerLabel{position:absolute;transform:translate(-50%,-110%);white-space:nowrap;pointer-events:none;background:#fff9ee;color:#3a2e25;padding:4px 7px;border-radius:7px;font-size:11px}</style></head><body><main><aside><small>CHUNLIU / INTERIOR STUDY</small><h1>春柳公园 · 360°</h1><p>P 户型 · 暖木色 × 鼠尾草绿<br>米白墙、橡木地板与亚麻软装</p><div class="modes"><button id="orbit" class="on">360° 鸟瞰</button><button id="top">正俯视</button><button id="spin">自动旋转</button></div><hr><p>同一户型，两种家具布置</p><div class="modes"><button id="study" class="on" aria-pressed="true">两卧＋衣帽书房</button><button id="third" aria-pressed="false">三卧</button></div><hr><p>选择房间，进入室内环视</p><div class="grid" id="rooms"></div><hr><section class="solar" aria-label="小xu的生活场景"><b>小xu的日常</b><p id="activityStatus" class="muted"></p></section><hr><section class="solar" aria-label="四季日照"><label>跟随北京时间<input id="liveTime" type="checkbox" checked></label><label><b>四季日照</b><select id="season" aria-label="季节"><option>春分</option><option>夏至</option><option>秋分</option><option selected>冬至</option></select></label><label for="hour">时间（北京时间）</label><input type="range" id="hour" min="5" max="20" step=".25" value="11.5"><p id="sunRead" class="muted"></p><label>模拟邻楼遮挡<input id="obstacles" type="checkbox" checked></label><button id="context">楼栋方位示意</button><details><summary>校正窗向与楼间距</summary><label>客厅大窗方位角（°）<input id="orientation" type="number" min="0" max="359" value="180"></label><label>左前方 17 号楼距（米）<input id="seDistance" type="number" min="12" max="75" value="26"></label><label>右前方 19 号楼距（米）<input id="nwDistance" type="number" min="12" max="75" value="32"></label><p class="muted">以正北 0° 顺时针。楼距为模型到邻楼中心的示意距离，初值并非测量数据；截图只用于校正左右前方关系，窗向及相对角度为示意，楼层按每层 3 米估算。</p></details><p class="muted">25号楼 4/4F · 从客厅朝窗外看：左前方 17号楼 9F · 右前方 19号楼 19F<br><a href="https://ditu.amap.com/place/B0FFG2T9OM" target="_blank" rel="noopener">小区点位：高德地图</a> 38.941555°N，121.578805°E。非楼栋坐标。</p></section><hr><p class="muted">末张 P 户型图标注三室两厅一卫、约 100.07㎡；实景平台标注两室一厅、约 106㎡。模型以 P 户型图为布局依据，实景仅作装修参考；两套方案都不改墙。尺寸、层高和家具需现场复核。</p></aside><section class="stage" id="stage" aria-label="互动三维房屋模型"><div class="badge" id="badge">全屋 · 360° 鸟瞰</div><div class="tip" id="tip">拖动旋转 · 滚轮 / 双指缩放</div></section></main>
+.solar{background:#f2e9dc;padding:11px;border-radius:12px}.solar select,.solar input[type=number]{border:1px solid #d6c5b2;border-radius:6px;padding:4px;background:#fffaf4;color:inherit;width:72px}.solar label{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:5px 0}.solar input[type=range]{width:100%;accent-color:#93643e}.solar p{margin:5px 0}.solar details{margin-top:7px}canvas:focus-visible{outline:3px solid #bc8a50;outline-offset:-3px}.xu-why{margin:4px 0 0;font-size:11px;line-height:1.5;color:#8a6a4c}.xu-needs{display:grid;gap:4px;margin:8px 0 0}.xu-need{display:grid;grid-template-columns:34px 1fr 34px;align-items:center;gap:6px;font-size:11px;color:#5b4a3c}.xu-need i{display:block;height:6px;border:1px solid #d9c9b6;border-radius:3px;background:#fffaf4;overflow:hidden}.xu-need i b{display:block;height:100%;width:0;background:#bc8a50}.xu-need.full em{color:#b2543f}.xu-need em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:#8a6a4c}.xu-log{list-style:none;margin:8px 0 0;padding:0;font-size:11px;display:grid;gap:2px}.xu-log li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted #e2d5c3;padding-bottom:2px;color:#5b4a3c}.xu-log li span:first-child{font-variant-numeric:tabular-nums;color:#8a6a4c}.xu-recall{margin:6px 0 0;font-size:11px;color:#8a6a4c}.towerLabel{position:absolute;transform:translate(-50%,-110%);white-space:nowrap;pointer-events:none;background:#fff9ee;color:#3a2e25;padding:4px 7px;border-radius:7px;font-size:11px}</style></head><body><main><aside><small>CHUNLIU / INTERIOR STUDY</small><h1>春柳公园 · 360°</h1><p>P 户型 · 暖木色 × 鼠尾草绿<br>米白墙、橡木地板与亚麻软装</p><div class="modes"><button id="orbit" class="on">360° 鸟瞰</button><button id="top">正俯视</button><button id="spin">自动旋转</button></div><hr><p>同一户型，两种家具布置</p><div class="modes"><button id="study" class="on" aria-pressed="true">两卧＋衣帽书房</button><button id="third" aria-pressed="false">三卧</button></div><hr><p>选择房间，进入室内环视</p><div class="grid" id="rooms"></div><hr><section class="solar" aria-label="小xu的生活场景"><b>小xu的日常</b><p id="activityStatus" class="muted"></p><p id="xuWhy" class="xu-why"></p><div class="xu-needs" id="xuNeeds" aria-label="需求状态"><div class="xu-need" data-need="hunger"><span>饥饿</span><i><b></b></i><em>0%</em></div><div class="xu-need" data-need="fatigue"><span>困倦</span><i><b></b></i><em>0%</em></div><div class="xu-need" data-need="boredom"><span>无聊</span><i><b></b></i><em>0%</em></div><div class="xu-need" data-need="bladder"><span>内急</span><i><b></b></i><em>0%</em></div></div><ol class="xu-log" id="xuLog" aria-label="最近到过的房间"></ol><p id="xuRecall" class="xu-recall"></p></section><hr><section class="solar" aria-label="四季日照"><label>跟随北京时间<input id="liveTime" type="checkbox" checked></label><label><b>四季日照</b><select id="season" aria-label="季节"><option>春分</option><option>夏至</option><option>秋分</option><option selected>冬至</option></select></label><label for="hour">时间（北京时间）</label><input type="range" id="hour" min="5" max="20" step=".25" value="11.5"><p id="sunRead" class="muted"></p><label>模拟邻楼遮挡<input id="obstacles" type="checkbox" checked></label><button id="context">楼栋方位示意</button><details><summary>校正窗向与楼间距</summary><label>客厅大窗方位角（°）<input id="orientation" type="number" min="0" max="359" value="180"></label><label>左前方 17 号楼距（米）<input id="seDistance" type="number" min="12" max="75" value="26"></label><label>右前方 19 号楼距（米）<input id="nwDistance" type="number" min="12" max="75" value="32"></label><p class="muted">以正北 0° 顺时针。楼距为模型到邻楼中心的示意距离，初值并非测量数据；截图只用于校正左右前方关系，窗向及相对角度为示意，楼层按每层 3 米估算。</p></details><p class="muted">25号楼 4/4F · 从客厅朝窗外看：左前方 17号楼 9F · 右前方 19号楼 19F<br><a href="https://ditu.amap.com/place/B0FFG2T9OM" target="_blank" rel="noopener">小区点位：高德地图</a> 38.941555°N，121.578805°E。非楼栋坐标。</p></section><hr><p class="muted">末张 P 户型图标注三室两厅一卫、约 100.07㎡；实景平台标注两室一厅、约 106㎡。模型以 P 户型图为布局依据，实景仅作装修参考；两套方案都不改墙。尺寸、层高和家具需现场复核。</p></aside><section class="stage" id="stage" aria-label="互动三维房屋模型"><div class="badge" id="badge">全屋 · 360° 鸟瞰</div><div class="tip" id="tip">拖动旋转 · 滚轮 / 双指缩放</div></section></main>
 <script>
 console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
@@ -345,7 +345,9 @@ function animateReaction(){
  const cycle=idleTime-start;
  const interval=currentActivity==='sleep'||currentActivity==='toilet'?12:4.4;
  const elapsed=cycle%interval;
- const cues=activityCues[currentActivity];
+ let cues=activityCues[currentActivity];
+ if(xuNeeds.bladder>.78&&currentActivity!=='toilet')cues=[['想去卫生间','neutral'],...cues];
+ else if(xuNeeds.hunger>.70&&currentActivity!=='eat'&&currentActivity!=='cook')cues=[['有点饿','neutral'],...cues];
  bubble.visible=!transition&&cycle>=0&&elapsed<3.1;
  if(bubble.visible){
   const [text,emotion]=cues[Math.floor(cycle/interval)%cues.length];
@@ -374,11 +376,14 @@ function showActivity(key){
  const action=activities[key];
  currentActivity=key;
  idleTime=0;
- $('#activityStatus').textContent=action.label;
+ xuApply(key);
+ xuRemember(key);
+ $('#activityStatus').textContent='运行中 · '+action.label;
  television.material=key==='tv'?screen:black;
  person.position.set(X(action.x),action.base,Z(action.z));
  person.rotation.y=action.angle;
  buildPose(action);
+ xuRender();
 }
 function buildPose(action,walking=false){
  walkLegs.length=0;
@@ -450,19 +455,168 @@ function buildPose(action,walking=false){
   else box(0,hip+.16,.36,.045,.036,.20,black,body);
  }
 }
-function activityWeight(key,hour){
- if(hour<6||hour>=22)return ({sleep:9,recline:3,phone:2,tv:2})[key]??.45;
- if(hour<10)return ({eat:6,cook:4,toilet:4,read:2})[key]??1;
- if(hour<17)return ({read:5,cook:3,eat:3,phone:2})[key]??1;
- return ({eat:5,cook:5,tv:5,recline:3,phone:2,sleep:2})[key]??1;
+/* ── 小xu 的智能内核 ──────────────────────────────────────────────
+   twin-company 里能搬进静态页面的三件事(无后端 / 无密钥 / 无网络请求):
+   ① 多信号打分 (x-algorithm): 作息窗口 × 需求匹度 × 日照 × 近期重复惩罚 × 行为连续性
+   ② 门禁判定 (content_gate): 不合常理的动作直接判负, 全部判负时退回候选前三
+   ③ 情节记忆 + 日志 (mem0 / staff_journals): localStorage 记住每次停留, 面板可追溯
+   需求条和"为什么"是显式画出来的 — 决策可见, 才不像随机数。            */
+const XU_MEM='chunliu.xiaoxu.journal.v1',XU_STATE='chunliu.xiaoxu.state.v1';
+const xuNeeds={hunger:.34,fatigue:.40,boredom:.44,bladder:.20};
+const xuDwell={tv:34,recline:30,sleep:60,read:26,cook:16,eat:14,phone:15,toilet:8};
+const xuEffect={
+ eat:{hunger:-.62,boredom:-.06},cook:{hunger:-.22,boredom:-.12},
+ sleep:{fatigue:-.55,boredom:-.15,hunger:.05},tv:{boredom:-.38,fatigue:.04},
+ recline:{boredom:-.30,fatigue:-.12},read:{boredom:-.40,fatigue:.05},
+ phone:{boredom:-.22},toilet:{bladder:-.85}
+};
+const xuDrive={hunger:{eat:1.6,cook:.6},fatigue:{sleep:1.5,recline:.5},
+ boredom:{tv:1.1,recline:.9,read:.9,phone:.5},bladder:{toilet:2}};
+const xuWindow={
+ sleep:h=>h<5||h>=23?1:h<7?.85:h<20?.05:.4,
+ eat:h=>(h>=6.5&&h<8.5)||(h>=11&&h<13)||(h>=17.5&&h<20)?1:.25,
+ cook:h=>(h>=11&&h<13)||(h>=17.5&&h<19.5)?1:.35,
+ toilet:()=>.55,
+ tv:h=>h>=19&&h<23?1:h>=13&&h<19?.6:.15,
+ recline:h=>h>=20||h<7?.85:.4,
+ read:h=>h>=9&&h<18?1:.3,
+ phone:()=>.5
+};
+const xuNeedLabels={hunger:'饥饿',fatigue:'困倦',boredom:'无聊',bladder:'内急'};
+let xuMem=[],xuWhy='',xuSimHour=null,xuDaylight=true;
+
+function xuAdvance(hours){
+ if(!(hours>0))return;
+ const asleep=currentActivity==='sleep';
+ xuNeeds.hunger=Math.min(1,xuNeeds.hunger+.22*hours);
+ xuNeeds.fatigue=Math.min(1,Math.max(0,xuNeeds.fatigue+(asleep?-.5:.16)*hours));
+ xuNeeds.boredom=Math.min(1,Math.max(0,xuNeeds.boredom+(asleep?-.18:.30)*hours));
+ xuNeeds.bladder=Math.min(1,xuNeeds.bladder+.16*hours);
+}
+function xuApply(key){
+ for(const [need,delta] of Object.entries(xuEffect[key]??{}))
+  xuNeeds[need]=Math.min(1,Math.max(0,xuNeeds[need]+delta));
+}
+function xuHourText(hour){
+ const h=Math.floor(hour%24),m=Math.round(hour%1*60);
+ return String(h).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+}
+function xuClock(ms){
+ const date=new Date(ms+8*3600000);
+ return String(date.getUTCHours()).padStart(2,'0')+':'+String(date.getUTCMinutes()).padStart(2,'0');
+}
+function xuSave(){
+ try{
+  localStorage.setItem(XU_MEM,JSON.stringify(xuMem));
+  localStorage.setItem(XU_STATE,JSON.stringify({needs:xuNeeds,savedAt:Date.now()}));
+ }catch(e){/* 隐私模式写不进就只活在本页体验里 */}
+}
+function xuRemember(key){
+ xuMem.push({t:Date.now(),key,h:xuSimHour});
+ if(xuMem.length>80)xuMem.splice(0,xuMem.length-80);
+ xuSave();
+}
+function xuLoad(){
+ try{
+  const raw=JSON.parse(localStorage.getItem(XU_MEM)||'[]');
+  if(Array.isArray(raw))xuMem=raw.filter(entry=>entry&&activities[entry.key]);
+ }catch(e){xuMem=[];}
+ try{
+  const saved=JSON.parse(localStorage.getItem(XU_STATE)||'null');
+  if(saved&&saved.needs){
+   for(const need in xuNeeds)
+    if(Number.isFinite(saved.needs[need]))xuNeeds[need]=Math.min(1,Math.max(0,saved.needs[need]));
+   xuAdvance(Math.min(6,(Date.now()-(saved.savedAt||Date.now()))/3600000));
+  }
+ }catch(e){}
+}
+function xuNeedFit(key){
+ let fit=1;
+ for(const need in xuDrive)if(xuDrive[need][key])fit+=xuNeeds[need]*xuDrive[need][key];
+ return fit;
+}
+function xuScore(key,hour){
+ const windowFit=(xuWindow[key]??(()=>.5))(hour);
+ const light=key==='read'?(xuDaylight?1:.62):key==='tv'||key==='recline'?(xuDaylight?.85:1):1;
+ const recent=xuMem.filter(entry=>entry.key===key&&Date.now()-entry.t<2*3600000).length;
+ const repeat=1/(1+.45*recent);
+ const continuity=currentActivity==='cook'&&key==='eat'?1.7:currentActivity==='eat'&&key==='phone'?1.25:1;
+ const bedtime=hour>=23||hour<6?(key==='sleep'?.75:key==='toilet'?1:.55):1;
+ return windowFit*xuNeedFit(key)*light*repeat*continuity*bedtime;
+}
+function xuGate(key){
+ const hour=xuSimHour??beijingNow().hour;
+ if(key==='sleep'&&!(hour>=23||hour<6)&&xuNeeds.fatigue<.38)return false;
+ if(key==='eat'&&xuNeeds.hunger<.16)return false;
+ if(key==='toilet'&&xuNeeds.bladder<.10)return false;
+ if(key==='cook'&&currentActivity==='eat')return false;
+ if(key==='read'&&!xuDaylight&&xuNeeds.fatigue>.80)return false;
+ return true;
+}
+function xuExplain(key){
+ let need=null,best=0;
+ for(const name in xuDrive){
+  const weight=xuDrive[name][key];
+  if(weight&&xuNeeds[name]*weight>best){best=xuNeeds[name]*weight;need=name;}
+ }
+ const room=activities[key].label.split(' · ')[0];
+ if(need&&xuNeeds[need]>=.25)return `${xuNeedLabels[need]} ${Math.round(xuNeeds[need]*100)}% → 去${room}`;
+ const hour=Math.round(xuSimHour??beijingNow().hour);
+ return `按 ${String(hour).padStart(2,'0')} 点的作息换换地方 → ${room}`;
 }
 function pickActivity(){
+ const hour=xuSimHour??beijingNow().hour;
  const choices=Object.keys(activities).filter(key=>key!==currentActivity&&(!threeBeds||key!=='read'));
- const {hour}=beijingNow();
- const weights=choices.map(key=>activityWeight(key,hour)*(currentActivity==='cook'&&key==='eat'?2:1));
- let ticket=Math.random()*weights.reduce((sum,weight)=>sum+weight,0);
- return choices.find((key,index)=>{ticket-=weights[index];return ticket<0;})??choices.at(-1);
+ const rows=choices.map(key=>({key,score:xuScore(key,hour)}));
+ let open=rows.filter(row=>row.score>=.18&&xuGate(row.key));
+ if(!open.length)open=rows.slice().sort((a,b)=>b.score-a.score).slice(0,3);
+ let ticket=Math.random()*open.reduce((sum,row)=>sum+row.score,0);
+ let chosen=open[open.length-1];
+ for(const row of open)if((ticket-=row.score)<0){chosen=row;break;}
+ xuWhy=xuExplain(chosen.key);
+ return chosen.key;
 }
+function xuGoal(){
+ const urgent=(xuNeeds.bladder>.92&&currentActivity!=='toilet')||(xuNeeds.fatigue>.95&&currentActivity!=='sleep');
+ return urgent?4:xuDwell[currentActivity]??18;
+}
+function xuRender(){
+ for(const cell of document.querySelectorAll('#xuNeeds .xu-need')){
+  const amount=xuNeeds[cell.dataset.need];
+  cell.querySelector('b').style.width=(amount*100).toFixed(0)+'%';
+  cell.querySelector('em').textContent=Math.round(amount*100)+'%';
+  cell.classList.toggle('full',amount>.75);
+ }
+ $('#xuLog').innerHTML=xuMem.slice(-6).reverse()
+  .map(entry=>`<li><span>${entry.h==null?xuClock(entry.t):xuHourText(entry.h)}</span><span>${activities[entry.key].label}</span></li>`)
+  .join('');
+ $('#xuWhy').textContent=xuWhy?'为什么 · '+xuWhy:'';
+ if(!currentActivity){$('#xuRecall').textContent='';return;}
+ const previous=[...xuMem].reverse().slice(1).find(entry=>entry.key===currentActivity);
+ if(!previous){$('#xuRecall').textContent='今天第一次来这儿';return;}
+ const minutes=Math.max(1,Math.round((Date.now()-previous.t)/60000));
+ $('#xuRecall').textContent='上次'+activities[currentActivity].label+' — '
+  +(minutes<90?minutes+' 分钟前':(minutes/60).toFixed(1)+' 小时前');
+}
+function xuSeeTime(){
+ const live=$('#liveTime').checked,now=beijingNow();
+ const [,month,day]=seasons[$('#season').selectedIndex];
+ const hour=live?now.hour+now.minute/60:value('#hour');
+ xuDaylight=solarPosition(now.year,live?now.month:month,live?now.day:day,hour).alt>0;
+ if(xuSimHour!==null){
+  let delta=(hour-xuSimHour+24)%24;
+  delta=delta>6?0:Math.min(delta,3);
+  xuAdvance(delta);
+ }
+ xuSimHour=hour;
+ xuRender();
+}
+xuLoad();
+for(const id of ['#season','#hour'])$(id).addEventListener('input',xuSeeTime);
+$('#liveTime').addEventListener('change',xuSeeTime);
+setInterval(()=>{if($('#liveTime').checked)xuSeeTime();},30000);
+window.addEventListener('pagehide',xuSave);
+xuSeeTime();
 function showTripStatus(){
  const trip=transition;
  const room=activities[trip.key].label.split(' · ')[0];
@@ -483,10 +637,11 @@ function nextActivity(reroute=false){
  showTripStatus();
 }
 function animateActivity(dt,ms){
+ xuAdvance(dt/3600);
  if(!transition){
   body.position.y=.012*Math.sin(ms*(activities[currentActivity].pose==='lie'?.0019:.003));
   idleTime+=dt;
-  if(idleTime>=12)nextActivity();
+  if(idleTime>=xuGoal())nextActivity();
   return;
  }
  const trip=transition;
