@@ -295,6 +295,43 @@ const routes={
  phone:[[668,1027],[620,1027],[550,1064]]
 };
 const hall=[520,1100];
+const emotionMaps=[true,false].map(happy=>{
+ const canvas=document.createElement('canvas');
+ canvas.width=256;canvas.height=128;
+ const ctx=canvas.getContext('2d');
+ ctx.fillStyle=happy?'#fff4c9':'#e6f0ff';
+ ctx.beginPath();ctx.roundRect(22,7,212,87,32);ctx.fill();
+ for(const [x,y,radius] of [[98,101,8],[84,116,5]]){
+  ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.fill();
+ }
+ ctx.strokeStyle=happy?'#8b561e':'#385880';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=3;
+ ctx.beginPath();ctx.arc(69,49,21,0,Math.PI*2);ctx.stroke();
+ for(const x of [62,76]){ctx.beginPath();ctx.arc(x,44,2.5,0,Math.PI*2);ctx.fill();}
+ ctx.beginPath();ctx.arc(69,happy?49:59,8,happy?0:Math.PI,happy?Math.PI:Math.PI*2);ctx.stroke();
+ ctx.font='bold 36px system-ui, sans-serif';ctx.textBaseline='middle';
+ ctx.fillText(happy?'开心':'伤心',108,52);
+ const texture=new T.CanvasTexture(canvas);
+ texture.colorSpace=T.SRGBColorSpace;
+ return texture;
+});
+const bubble=new T.Sprite(new T.SpriteMaterial({map:emotionMaps[0],transparent:true,depthWrite:false,toneMapped:false}));
+bubble.visible=false;
+person.add(bubble);
+
+function animateBubble(){
+ const cycle=Math.max(0,idleTime-.65);
+ const elapsed=cycle%3.8;
+ bubble.visible=currentActivity==='tv'&&!transition&&idleTime>=.65&&elapsed<3.1;
+ if(!bubble.visible)return;
+ const map=emotionMaps[Math.floor(cycle/3.8)%emotionMaps.length];
+ if(bubble.material.map!==map){bubble.material.map=map;}
+ const rise=T.MathUtils.smoothstep(elapsed,0,.45);
+ const fade=1-T.MathUtils.smoothstep(elapsed,2.5,3.1);
+ bubble.material.opacity=rise*fade;
+ const size=.64+.46*rise;
+ bubble.scale.set(size,size/2,1);
+ bubble.position.set(0,1.02+.30*rise,0);
+}
 const walkLegs=[];
 const walkArms=[];
 let transition;
@@ -317,7 +354,7 @@ function buildPose(action,walking=false){
  body.traverse(mesh=>{if(mesh.isMesh)mesh.geometry.dispose();});
  body.clear();
  const sitting=action.pose==='sit', lying=action.pose==='lie';
- const hip=sitting||lying?.10:.84;
+ const hip=sitting||lying?.10:walking?.80:.84;
  body.rotation.x=lying?-Math.PI/2:0;
  const torso=bodySphere(body,0,hip+.27,0,.225,yellow);torso.scale.set(.83,1.28,.59);
  bodySphere(body,0,hip+.61,.025,.155,skin);
@@ -330,10 +367,21 @@ function buildPose(action,walking=false){
   const leg=new T.Group();
   leg.position.y=hip;
   body.add(leg);
-  if(walking)walkLegs.push(leg);
-  limb(leg,[x,0,0],[x,knee[1]-hip,knee[2]],.075,pants);
-  limb(leg,[x,knee[1]-hip,knee[2]],[x,foot[1]-hip,foot[2]],.060,pants);
-  box(x,foot[1]-hip-.025,foot[2]+.045,.13,.075,.19,black,leg);
+  if(walking){
+   const shin=new T.Group();
+   const shoe=new T.Group();
+   shin.position.y=-.38;
+   shoe.position.y=-.36;
+   leg.add(shin);shin.add(shoe);
+   limb(leg,[x,0,0],[x,-.38,0],.075,pants);
+   limb(shin,[x,0,0],[x,-.36,0],.060,pants);
+   box(x,-.025,.045,.13,.075,.19,black,shoe);
+   walkLegs.push({leg,shin,shoe});
+  }else{
+   limb(leg,[x,0,0],[x,knee[1]-hip,knee[2]],.075,pants);
+   limb(leg,[x,knee[1]-hip,knee[2]],[x,foot[1]-hip,foot[2]],.060,pants);
+   box(x,foot[1]-hip-.025,foot[2]+.045,.13,.075,.19,black,leg);
+  }
   const arm=new T.Group();
   arm.position.y=hip+.40;
   body.add(arm);
@@ -371,7 +419,7 @@ function nextActivity(reroute=false){
    : oldTrip.points.slice(oldTrip.returnUntil,oldTrip.index).reverse()
   : routes[currentActivity];
  const points=[...outgoing,hall,...routes[key].slice().reverse(),[activities[key].x,activities[key].z]];
- transition={key,points,index:0,returnUntil:outgoing.length+1,phase:oldTrip?'walk':'rise',elapsed:0};
+ transition={key,points,index:0,returnUntil:outgoing.length+1,phase:oldTrip?'walk':'rise',elapsed:0,travel:0,speed:0};
  if(transition.phase==='walk'){person.position.y=0;buildPose({pose:'stand'},true);}
  $('#activityStatus').textContent='正在前往 '+activities[key].label.split(' · ')[0];
 }
@@ -400,7 +448,11 @@ function animateActivity(dt,ms){
  if(trip.phase==='walk'){
   const [x,z]=trip.points[trip.index];
   const dx=X(x)-person.position.x,dz=Z(z)-person.position.z;
-  const distance=Math.hypot(dx,dz),step=dt*1.12;
+   const distance=Math.hypot(dx,dz);
+  const remaining=trip.index===trip.points.length-1?distance:1;
+  const targetSpeed=1.12*(.45+.55*T.MathUtils.smoothstep(remaining,0,.55));
+  trip.speed=T.MathUtils.lerp(trip.speed,targetSpeed,1-Math.exp(-dt*6));
+  const step=dt*trip.speed;
   if(distance>0){
    const fraction=Math.min(1,step/distance);
    person.position.x+=dx*fraction;
@@ -408,10 +460,22 @@ function animateActivity(dt,ms){
    const angle=Math.atan2(dx,dz)-person.rotation.y;
    person.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*Math.min(1,dt*10);
   }
-  const stride=Math.sin(trip.elapsed*11)*.48;
-  walkLegs.forEach((leg,index)=>{leg.rotation.x=index?stride:-stride;});
-  walkArms.forEach((arm,index)=>{arm.rotation.x=index?-stride*.6:stride*.6;});
-  body.position.y=.035*Math.abs(Math.sin(trip.elapsed*11));
+  trip.travel+=Math.min(distance,step);
+  const cycle=trip.travel/1.03;
+  const energy=T.MathUtils.smoothstep(trip.speed,0,1.12);
+  body.position.y=.025*energy*(1-Math.cos(cycle*4*Math.PI))/2;
+  walkLegs.forEach(({leg,shin,shoe},index)=>{
+   const phase=(cycle+index*.5)%1;
+   const swing=phase>.52?(phase-.52)/.48:0;
+   const stride=phase<=.52?1-2*phase/.52:2*T.MathUtils.smoothstep(swing,0,1)-1;
+   const z=.25*energy*stride;
+   const y=-.71-body.position.y+.12*energy*Math.sin(swing*Math.PI);
+   const length=Math.min(.739,Math.hypot(z,y));
+   const knee=Math.acos((length*length-.38**2-.36**2)/(2*.38*.36));
+   const thigh=Math.atan2(-z,-y)-Math.acos((.38**2+length*length-.36**2)/(2*.38*length));
+   leg.rotation.x=thigh;shin.rotation.x=knee;shoe.rotation.x=-thigh-knee;
+   walkArms[index].rotation.x=.26*energy*Math.cos((cycle+index*.5)*2*Math.PI);
+  });
   if(distance<=step&&++trip.index===trip.points.length){
    trip.phase='settle';
    trip.elapsed=0;
@@ -431,7 +495,7 @@ function animateActivity(dt,ms){
  }
 }
 showActivity(pickActivity());
-switchScheme(false);syncSite();let last=0;r.setAnimationLoop(ms=>{let dt=Math.min(.04,(ms-last)*.001);last=ms;if(spin)yaw+=dt*.25;animateActivity(dt,ms);if(mode==='inside'){cam.position.set(X(fx),1.54,Z(fz));cam.lookAt(X(fx)+Math.sin(yaw)*Math.cos(pitch),1.54+Math.sin(pitch),Z(fz)+Math.cos(yaw)*Math.cos(pitch));}else if(mode==='top'){
+switchScheme(false);syncSite();let last=0;r.setAnimationLoop(ms=>{let dt=Math.min(.04,(ms-last)*.001);last=ms;if(spin)yaw+=dt*.25;animateActivity(dt,ms);animateBubble();if(mode==='inside'){cam.position.set(X(fx),1.54,Z(fz));cam.lookAt(X(fx)+Math.sin(yaw)*Math.cos(pitch),1.54+Math.sin(pitch),Z(fz)+Math.cos(yaw)*Math.cos(pitch));}else if(mode==='top'){
  const half=dist*.35*Math.max(1,.76/cam.aspect);
  topCam.left=-half*cam.aspect;topCam.right=half*cam.aspect;
  topCam.top=half;topCam.bottom=-half;
