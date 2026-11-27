@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><link rel="icon" href="data:,"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>春柳公园 · 360° 装修设计</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#e5e1da;color:#302822;font:14px system-ui,sans-serif}main{display:grid;grid-template-columns:300px 1fr;height:100dvh}aside{padding:30px 22px;background:#fcf9f3;overflow:auto;z-index:2;border-right:1px solid #ddd4c8}small{color:#82634a;letter-spacing:2px}h1{font-size:30px;margin:9px 0}p{line-height:1.65;color:#66594e}hr{border:0;border-top:1px solid #e7ded3;margin:18px 0}button{border:1px solid #dacfc1;padding:9px 11px;background:#fffaf4;border-radius:10px;color:#302822;cursor:pointer;font:inherit}button.on{background:#533c2d;color:white;border-color:#533c2d}button:focus-visible{outline:3px solid #bc8a50}.grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.grid button{text-align:left;display:flex;justify-content:space-between;gap:3px}.grid span{opacity:.73;font-size:11px}.stage{min-width:0;min-height:0;position:relative;overflow:hidden}canvas{display:block;touch-action:none;cursor:grab}.tip{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);padding:8px 12px;background:#fffc;border-radius:20px;white-space:nowrap;pointer-events:none;font-size:12px}.badge{position:absolute;top:14px;left:14px;background:#fffdf4e9;padding:9px 13px;border-radius:12px;pointer-events:none}.muted{font-size:12px}.error{position:absolute;top:40%;width:100%;padding:24px;text-align:center}.modes{display:flex;gap:6px;flex-wrap:wrap}@media(max-width:680px){main{grid-template-columns:1fr;grid-template-rows:minmax(330px,62dvh) auto;height:auto}.stage{grid-row:1}aside{padding:16px}.grid{grid-template-columns:repeat(3,1fr)}h1{font-size:23px}hr{margin:11px 0}.tip{bottom:9px}}
-.solar{background:#f2e9dc;padding:11px;border-radius:12px}.solar select,.solar input[type=number]{border:1px solid #d6c5b2;border-radius:6px;padding:4px;background:#fffaf4;color:inherit;width:72px}.solar label{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:5px 0}.solar input[type=range]{width:100%;accent-color:#93643e}.solar p{margin:5px 0}.solar details{margin-top:7px}canvas:focus-visible{outline:3px solid #bc8a50;outline-offset:-3px}.towerLabel{position:absolute;transform:translate(-50%,-110%);white-space:nowrap;pointer-events:none;background:#fff9ee;color:#3a2e25;padding:4px 7px;border-radius:7px;font-size:11px}</style></head><body><main><aside><small>CHUNLIU / INTERIOR STUDY</small><h1>春柳公园 · 360°</h1><p>P 户型 · 暖木色 × 鼠尾草绿<br>米白墙、橡木地板与亚麻软装</p><div class="modes"><button id="orbit" class="on">360° 鸟瞰</button><button id="top">正俯视</button><button id="spin">自动旋转</button></div><hr><p>同一户型，两种家具布置</p><div class="modes"><button id="study" class="on" aria-pressed="true">两卧＋衣帽书房</button><button id="third" aria-pressed="false">三卧</button></div><hr><p>选择房间，进入室内环视</p><div class="grid" id="rooms"></div><hr><section class="solar" aria-label="小黄的生活场景"><b>小黄的日常</b><p id="activityStatus" class="muted"></p></section><hr><section class="solar" aria-label="四季日照"><label>跟随北京时间<input id="liveTime" type="checkbox" checked></label><label><b>四季日照</b><select id="season" aria-label="季节"><option>春分</option><option>夏至</option><option>秋分</option><option selected>冬至</option></select></label><label for="hour">时间（北京时间）</label><input type="range" id="hour" min="5" max="20" step=".25" value="11.5"><p id="sunRead" class="muted"></p><label>模拟邻楼遮挡<input id="obstacles" type="checkbox" checked></label><button id="context">楼栋方位示意</button><details><summary>校正窗向与楼间距</summary><label>客厅大窗方位角（°）<input id="orientation" type="number" min="0" max="359" value="180"></label><label>左前方 17 号楼距（米）<input id="seDistance" type="number" min="12" max="75" value="26"></label><label>右前方 19 号楼距（米）<input id="nwDistance" type="number" min="12" max="75" value="32"></label><p class="muted">以正北 0° 顺时针。楼距为模型到邻楼中心的示意距离，初值并非测量数据；截图只用于校正左右前方关系，窗向及相对角度为示意，楼层按每层 3 米估算。</p></details><p class="muted">25号楼 4/4F · 从客厅朝窗外看：左前方 17号楼 9F · 右前方 19号楼 19F<br><a href="https://ditu.amap.com/place/B0FFG2T9OM" target="_blank" rel="noopener">小区点位：高德地图</a> 38.941555°N，121.578805°E。非楼栋坐标。</p></section><hr><p class="muted">末张 P 户型图标注三室两厅一卫、约 100.07㎡；实景平台标注两室一厅、约 106㎡。模型以 P 户型图为布局依据，实景仅作装修参考；两套方案都不改墙。尺寸、层高和家具需现场复核。</p></aside><section class="stage" id="stage" aria-label="互动三维房屋模型"><div class="badge" id="badge">全屋 · 360° 鸟瞰</div><div class="tip" id="tip">拖动旋转 · 滚轮 / 双指缩放</div></section></main>
+.solar{background:#f2e9dc;padding:11px;border-radius:12px}.solar select,.solar input[type=number]{border:1px solid #d6c5b2;border-radius:6px;padding:4px;background:#fffaf4;color:inherit;width:72px}.solar label{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:5px 0}.solar input[type=range]{width:100%;accent-color:#93643e}.solar p{margin:5px 0}.solar details{margin-top:7px}canvas:focus-visible{outline:3px solid #bc8a50;outline-offset:-3px}.towerLabel{position:absolute;transform:translate(-50%,-110%);white-space:nowrap;pointer-events:none;background:#fff9ee;color:#3a2e25;padding:4px 7px;border-radius:7px;font-size:11px}</style></head><body><main><aside><small>CHUNLIU / INTERIOR STUDY</small><h1>春柳公园 · 360°</h1><p>P 户型 · 暖木色 × 鼠尾草绿<br>米白墙、橡木地板与亚麻软装</p><div class="modes"><button id="orbit" class="on">360° 鸟瞰</button><button id="top">正俯视</button><button id="spin">自动旋转</button></div><hr><p>同一户型，两种家具布置</p><div class="modes"><button id="study" class="on" aria-pressed="true">两卧＋衣帽书房</button><button id="third" aria-pressed="false">三卧</button></div><hr><p>选择房间，进入室内环视</p><div class="grid" id="rooms"></div><hr><section class="solar" aria-label="小xu的生活场景"><b>小xu的日常</b><p id="activityStatus" class="muted"></p></section><hr><section class="solar" aria-label="四季日照"><label>跟随北京时间<input id="liveTime" type="checkbox" checked></label><label><b>四季日照</b><select id="season" aria-label="季节"><option>春分</option><option>夏至</option><option>秋分</option><option selected>冬至</option></select></label><label for="hour">时间（北京时间）</label><input type="range" id="hour" min="5" max="20" step=".25" value="11.5"><p id="sunRead" class="muted"></p><label>模拟邻楼遮挡<input id="obstacles" type="checkbox" checked></label><button id="context">楼栋方位示意</button><details><summary>校正窗向与楼间距</summary><label>客厅大窗方位角（°）<input id="orientation" type="number" min="0" max="359" value="180"></label><label>左前方 17 号楼距（米）<input id="seDistance" type="number" min="12" max="75" value="26"></label><label>右前方 19 号楼距（米）<input id="nwDistance" type="number" min="12" max="75" value="32"></label><p class="muted">以正北 0° 顺时针。楼距为模型到邻楼中心的示意距离，初值并非测量数据；截图只用于校正左右前方关系，窗向及相对角度为示意，楼层按每层 3 米估算。</p></details><p class="muted">25号楼 4/4F · 从客厅朝窗外看：左前方 17号楼 9F · 右前方 19号楼 19F<br><a href="https://ditu.amap.com/place/B0FFG2T9OM" target="_blank" rel="noopener">小区点位：高德地图</a> 38.941555°N，121.578805°E。非楼栋坐标。</p></section><hr><p class="muted">末张 P 户型图标注三室两厅一卫、约 100.07㎡；实景平台标注两室一厅、约 106㎡。模型以 P 户型图为布局依据，实景仅作装修参考；两套方案都不改墙。尺寸、层高和家具需现场复核。</p></aside><section class="stage" id="stage" aria-label="互动三维房屋模型"><div class="badge" id="badge">全屋 · 360° 鸟瞰</div><div class="tip" id="tip">拖动旋转 · 滚轮 / 双指缩放</div></section></main>
 <script>
 console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
@@ -96,7 +96,8 @@ function switchScheme(next){threeBeds=next;study.visible=!next;third.visible=nex
 $('#study').onclick=()=>switchScheme(false);
 $('#third').onclick=()=>{
  switchScheme(true);
- if(currentActivity==='read')nextActivity();
+ if(transition?.key==='read')nextActivity(true);
+ else if(!transition&&currentActivity==='read')nextActivity();
 };
 
 let mode='orbit',yaw=-.51,pitch=.83,dist=23,fx=420,fz=1195,spin=false,sel=-1;
@@ -283,18 +284,41 @@ const activities={
  recline:{label:'客厅 · 躺着看手机',x:902,z:1600,base:.50,angle:Math.PI,pose:'lie',prop:'phone'},
 };
 let currentActivity;
+const routes={
+ tv:[[841,1525],[827,1325],[625,1280],[588,1230],[578,1120]],
+ recline:[[841,1600],[827,1325],[625,1280],[588,1230],[578,1120]],
+ sleep:[[420,1320],[490,1305],[500,1239],[510,1185]],
+ read:[[231,1022],[380,1004],[441,1004],[493,1004]],
+ toilet:[[558,731],[496,719],[496,747],[496,885],[496,1004]],
+ cook:[[708,717],[683,759],[667,835],[655,862],[630,914],[548,935]],
+ eat:[[742,1027],[620,1027],[550,1064]],
+ phone:[[668,1027],[620,1027],[550,1064]]
+};
+const hall=[520,1100];
+const walkLegs=[];
+const walkArms=[];
+let transition;
+let idleTime=0;
+
 function showActivity(key){
  const action=activities[key];
  currentActivity=key;
+ idleTime=0;
  $('#activityStatus').textContent=action.label;
  television.material=key==='tv'?screen:black;
+ person.position.set(X(action.x),action.base,Z(action.z));
+ person.rotation.y=action.angle;
+ buildPose(action);
+}
+function buildPose(action,walking=false){
+ walkLegs.length=0;
+ walkArms.length=0;
+ body.position.y=0;
  body.traverse(mesh=>{if(mesh.isMesh)mesh.geometry.dispose();});
  body.clear();
  const sitting=action.pose==='sit', lying=action.pose==='lie';
  const hip=sitting||lying?.10:.84;
  body.rotation.x=lying?-Math.PI/2:0;
- person.position.set(X(action.x),action.base,Z(action.z));
- person.rotation.y=action.angle;
  const torso=bodySphere(body,0,hip+.27,0,.225,yellow);torso.scale.set(.83,1.28,.59);
  bodySphere(body,0,hip+.61,.025,.155,skin);
  const hair=bodySphere(body,0,hip+.69,-.015,.145,walnut);hair.scale.y=.53;
@@ -303,15 +327,23 @@ function showActivity(key){
   const x=side*.105;
   const knee=sitting?[x,hip-.015,.30]:[x,hip-.38,0];
   const foot=sitting?[x,-.37,.38]:[x,hip-.74,.06];
-  limb(body,[x,hip,0],knee,.075,pants);
-  limb(body,knee,foot,.060,pants);
-  box(x,foot[1]-.025,foot[2]+.045,.13,.075,.19,black,body);
-  const elbow=[side*.23,hip+.20,.12];
+  const leg=new T.Group();
+  leg.position.y=hip;
+  body.add(leg);
+  if(walking)walkLegs.push(leg);
+  limb(leg,[x,0,0],[x,knee[1]-hip,knee[2]],.075,pants);
+  limb(leg,[x,knee[1]-hip,knee[2]],[x,foot[1]-hip,foot[2]],.060,pants);
+  box(x,foot[1]-hip-.025,foot[2]+.045,.13,.075,.19,black,leg);
+  const arm=new T.Group();
+  arm.position.y=hip+.40;
+  body.add(arm);
+  if(walking)walkArms.push(arm);
+  const elbow=[side*.23,-.20,.12];
   const reaching=!!action.prop;
-  const hand=[side*.14,hip+(reaching?.25:.04),reaching?.31:.18];
-  limb(body,[side*.15,hip+.40,0],elbow,.066,yellow);
-  limb(body,elbow,hand,.048,skin);
-  bodySphere(body,...hand,.054,skin);
+  const hand=[side*.14,reaching?-.15:-.36,reaching?.31:.18];
+  limb(arm,[side*.15,0,0],elbow,.066,yellow);
+  limb(arm,elbow,hand,.048,skin);
+  bodySphere(arm,...hand,.054,skin);
  }
  if(action.prop==='phone'||action.prop==='remote'){
   const device=box(0,hip+.28,.32,.105,.018,.16,action.prop==='phone'?screen:black,body);
@@ -326,13 +358,80 @@ function showActivity(key){
   else box(0,hip+.16,.36,.045,.036,.20,black,body);
  }
 }
-function nextActivity(){
+function pickActivity(){
  const choices=Object.keys(activities).filter(key=>key!==currentActivity&&(!threeBeds||key!=='read'));
- showActivity(choices[Math.floor(Math.random()*choices.length)]);
+ return choices[Math.floor(Math.random()*choices.length)];
 }
-nextActivity();
-setInterval(nextActivity,12000);
-switchScheme(false);syncSite();let last=0;r.setAnimationLoop(ms=>{let dt=Math.min(.04,(ms-last)*.001);last=ms;if(spin)yaw+=dt*.25;body.position.y=.012*Math.sin(ms*(activities[currentActivity].pose==='lie'?.0019:.003));if(mode==='inside'){cam.position.set(X(fx),1.54,Z(fz));cam.lookAt(X(fx)+Math.sin(yaw)*Math.cos(pitch),1.54+Math.sin(pitch),Z(fz)+Math.cos(yaw)*Math.cos(pitch));}else if(mode==='top'){
+function nextActivity(reroute=false){
+ const key=pickActivity();
+ const oldTrip=reroute?transition:null;
+ const outgoing=oldTrip
+  ? oldTrip.index<oldTrip.returnUntil
+   ? oldTrip.points.slice(oldTrip.index,oldTrip.returnUntil-1)
+   : oldTrip.points.slice(oldTrip.returnUntil,oldTrip.index).reverse()
+  : routes[currentActivity];
+ const points=[...outgoing,hall,...routes[key].slice().reverse(),[activities[key].x,activities[key].z]];
+ transition={key,points,index:0,returnUntil:outgoing.length+1,phase:oldTrip?'walk':'rise',elapsed:0};
+ if(transition.phase==='walk'){person.position.y=0;buildPose({pose:'stand'},true);}
+ $('#activityStatus').textContent='正在前往 '+activities[key].label.split(' · ')[0];
+}
+function animateActivity(dt,ms){
+ if(!transition){
+  body.position.y=.012*Math.sin(ms*(activities[currentActivity].pose==='lie'?.0019:.003));
+  idleTime+=dt;
+  if(idleTime>=12)nextActivity();
+  return;
+ }
+ const trip=transition;
+ const from=activities[currentActivity],to=activities[trip.key];
+ trip.elapsed+=dt;
+ if(trip.phase==='rise'){
+  const progress=T.MathUtils.smoothstep(trip.elapsed,0,.65);
+  body.rotation.x=from.pose==='lie'?-(1-progress)*Math.PI/2:0;
+  person.position.y=T.MathUtils.lerp(from.base,0,progress);
+  body.position.y=from.pose==='stand'?0:progress*.70;
+  if(trip.elapsed>=.65){
+   buildPose({pose:'stand'},true);
+   trip.phase='walk';
+   trip.elapsed=0;
+  }
+  return;
+ }
+ if(trip.phase==='walk'){
+  const [x,z]=trip.points[trip.index];
+  const dx=X(x)-person.position.x,dz=Z(z)-person.position.z;
+  const distance=Math.hypot(dx,dz),step=dt*1.12;
+  if(distance>0){
+   const fraction=Math.min(1,step/distance);
+   person.position.x+=dx*fraction;
+   person.position.z+=dz*fraction;
+   const angle=Math.atan2(dx,dz)-person.rotation.y;
+   person.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*Math.min(1,dt*10);
+  }
+  const stride=Math.sin(trip.elapsed*11)*.48;
+  walkLegs.forEach((leg,index)=>{leg.rotation.x=index?stride:-stride;});
+  walkArms.forEach((arm,index)=>{arm.rotation.x=index?-stride*.6:stride*.6;});
+  body.position.y=.035*Math.abs(Math.sin(trip.elapsed*11));
+  if(distance<=step&&++trip.index===trip.points.length){
+   trip.phase='settle';
+   trip.elapsed=0;
+   person.rotation.y=to.angle;
+   buildPose(to);
+   if(to.pose==='lie')body.rotation.x=0;
+  }
+  return;
+ }
+ const progress=T.MathUtils.smoothstep(trip.elapsed,0,.65);
+ person.position.y=T.MathUtils.lerp(0,to.base,progress);
+ if(to.pose==='sit')body.position.y=(1-progress)*.70;
+ if(to.pose==='lie')body.rotation.x=-progress*Math.PI/2;
+ if(trip.elapsed>=.65){
+  transition=null;
+  showActivity(trip.key);
+ }
+}
+showActivity(pickActivity());
+switchScheme(false);syncSite();let last=0;r.setAnimationLoop(ms=>{let dt=Math.min(.04,(ms-last)*.001);last=ms;if(spin)yaw+=dt*.25;animateActivity(dt,ms);if(mode==='inside'){cam.position.set(X(fx),1.54,Z(fz));cam.lookAt(X(fx)+Math.sin(yaw)*Math.cos(pitch),1.54+Math.sin(pitch),Z(fz)+Math.cos(yaw)*Math.cos(pitch));}else if(mode==='top'){
  const half=dist*.35*Math.max(1,.76/cam.aspect);
  topCam.left=-half*cam.aspect;topCam.right=half*cam.aspect;
  topCam.top=half;topCam.bottom=-half;
