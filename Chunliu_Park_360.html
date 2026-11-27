@@ -295,43 +295,76 @@ const routes={
  phone:[[668,1027],[620,1027],[550,1064]]
 };
 const hall=[520,1100];
-const emotionMaps=[true,false].map(happy=>{
+const activityCues={
+ tv:[['开心','happy'],['伤心','sad']],
+ cook:[['快熟了','focus'],['闻起来不错','happy']],
+ toilet:[['稍等一下','neutral']],
+ sleep:[['Zzz','sleep']],
+ read:[['再读一页','focus'],['有意思','happy']],
+ eat:[['真好吃','happy'],['再吃一口','neutral']],
+ phone:[['收到消息','focus'],['等会儿回复','neutral']],
+ recline:[['刷到好玩的','happy'],['再看一会儿','focus']]
+};
+const faceColors={
+ happy:['#fff4c9','#81501e'],sad:['#e6f0ff','#385880'],focus:['#e8f2dd','#36553a'],
+ neutral:['#fff8ed','#695242'],sleep:['#eee7fb','#634f87']
+};
+const bubbleTextures=new Map();
+function cueTexture(text,emotion){
+ if(bubbleTextures.has(text))return bubbleTextures.get(text);
  const canvas=document.createElement('canvas');
- canvas.width=256;canvas.height=128;
+ canvas.width=320;canvas.height=128;
  const ctx=canvas.getContext('2d');
- ctx.fillStyle=happy?'#fff4c9':'#e6f0ff';
- ctx.beginPath();ctx.roundRect(22,7,212,87,32);ctx.fill();
- for(const [x,y,radius] of [[98,101,8],[84,116,5]]){
+ const [fill,ink]=faceColors[emotion];
+ ctx.fillStyle=fill;
+ ctx.beginPath();ctx.roundRect(12,7,296,87,31);ctx.fill();
+ for(const [x,y,radius] of [[145,101,8],[131,116,5]]){
   ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.fill();
  }
- ctx.strokeStyle=happy?'#8b561e':'#385880';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=3;
- ctx.beginPath();ctx.arc(69,49,21,0,Math.PI*2);ctx.stroke();
- for(const x of [62,76]){ctx.beginPath();ctx.arc(x,44,2.5,0,Math.PI*2);ctx.fill();}
- ctx.beginPath();ctx.arc(69,happy?49:59,8,happy?0:Math.PI,happy?Math.PI:Math.PI*2);ctx.stroke();
- ctx.font='bold 36px system-ui, sans-serif';ctx.textBaseline='middle';
- ctx.fillText(happy?'开心':'伤心',108,52);
- const texture=new T.CanvasTexture(canvas);
- texture.colorSpace=T.SRGBColorSpace;
+ ctx.fillStyle=ink;ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.font='bold 38px system-ui, sans-serif';
+ ctx.fillText(text,160,51,270);
+ const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
+ bubbleTextures.set(text,texture);
  return texture;
-});
-const bubble=new T.Sprite(new T.SpriteMaterial({map:emotionMaps[0],transparent:true,depthWrite:false,toneMapped:false}));
+}
+const bubble=new T.Sprite(new T.SpriteMaterial({
+ map:cueTexture('开心','happy'),transparent:true,depthWrite:false,toneMapped:false
+}));
 bubble.visible=false;
 person.add(bubble);
+let avatarFace;
 
-function animateBubble(){
- const cycle=Math.max(0,idleTime-.65);
- const elapsed=cycle%3.8;
- bubble.visible=currentActivity==='tv'&&!transition&&idleTime>=.65&&elapsed<3.1;
- if(!bubble.visible)return;
- const map=emotionMaps[Math.floor(cycle/3.8)%emotionMaps.length];
- if(bubble.material.map!==map){bubble.material.map=map;}
- const rise=T.MathUtils.smoothstep(elapsed,0,.45);
- const fade=1-T.MathUtils.smoothstep(elapsed,2.5,3.1);
- bubble.material.opacity=rise*fade;
- const size=.64+.46*rise;
- bubble.scale.set(size,size/2,1);
- bubble.position.set(0,1.02+.30*rise,0);
+function animateReaction(){
+ const action=activities[currentActivity];
+ const mood=!transition
+  ? currentActivity==='sleep'?'sleep':currentActivity==='read'?'focus':'neutral'
+  : 'neutral';
+ let expression=mood;
+ const start=currentActivity==='sleep'?4:.75;
+ const cycle=idleTime-start;
+ const interval=currentActivity==='sleep'||currentActivity==='toilet'?12:4.4;
+ const elapsed=cycle%interval;
+ const cues=activityCues[currentActivity];
+ bubble.visible=!transition&&cycle>=0&&elapsed<3.1;
+ if(bubble.visible){
+  const [text,emotion]=cues[Math.floor(cycle/interval)%cues.length];
+  expression=emotion;
+  bubble.material.map=cueTexture(text,emotion);
+  const rise=T.MathUtils.smoothstep(elapsed,0,.45);
+  bubble.material.opacity=rise*(1-T.MathUtils.smoothstep(elapsed,2.5,3.1));
+  const size=.74+.48*rise;
+  bubble.scale.set(size,size*.4,1);
+  const lying=action.pose==='lie';
+  bubble.position.set(0,(lying?.55:action.pose==='sit'?1.02:1.84)+.30*rise,lying?-.55:0);
+ }
+ if(avatarFace){
+  const blink=expression==='sleep'||(!transition&&idleTime>1&&idleTime%4.3<.13);
+  avatarFace.eyes.forEach(eye=>{eye.scale.y=blink?.16:expression==='focus'?.66:1;});
+  avatarFace.mouths.forEach((mouth,name)=>{mouth.visible=name===(expression==='happy'||expression==='sad'?expression:'neutral');});
+ }
 }
+
 const walkLegs=[];
 const walkArms=[];
 let transition;
@@ -359,7 +392,18 @@ function buildPose(action,walking=false){
  const torso=bodySphere(body,0,hip+.27,0,.225,yellow);torso.scale.set(.83,1.28,.59);
  bodySphere(body,0,hip+.61,.025,.155,skin);
  const hair=bodySphere(body,0,hip+.69,-.015,.145,walnut);hair.scale.y=.53;
- for(const x of [-.052,.052])bodySphere(body,x,hip+.633,.166,.016,black);
+ const eyes=[-.052,.052].map(x=>bodySphere(body,x,hip+.633,.166,.016,black));
+ const mouths=new Map();
+ for(const [name,curve] of [['neutral',0],['happy',-.020],['sad',.019]]){
+  const path=new T.QuadraticBezierCurve3(
+   new T.Vector3(-.042,hip+.574,.171),
+   new T.Vector3(0,hip+.574+curve,.192),
+   new T.Vector3(.042,hip+.574,.171)
+  );
+  const mesh=new T.Mesh(new T.TubeGeometry(path,8,.006,6,false),black);
+  mesh.visible=name==='neutral';body.add(mesh);mouths.set(name,mesh);
+ }
+ avatarFace={eyes,mouths};
  for(const side of [-1,1]){
   const x=side*.105;
   const knee=sitting?[x,hip-.015,.30]:[x,hip-.38,0];
@@ -406,9 +450,24 @@ function buildPose(action,walking=false){
   else box(0,hip+.16,.36,.045,.036,.20,black,body);
  }
 }
+function activityWeight(key,hour){
+ if(hour<6||hour>=22)return ({sleep:9,recline:3,phone:2,tv:2})[key]??.45;
+ if(hour<10)return ({eat:6,cook:4,toilet:4,read:2})[key]??1;
+ if(hour<17)return ({read:5,cook:3,eat:3,phone:2})[key]??1;
+ return ({eat:5,cook:5,tv:5,recline:3,phone:2,sleep:2})[key]??1;
+}
 function pickActivity(){
  const choices=Object.keys(activities).filter(key=>key!==currentActivity&&(!threeBeds||key!=='read'));
- return choices[Math.floor(Math.random()*choices.length)];
+ const {hour}=beijingNow();
+ const weights=choices.map(key=>activityWeight(key,hour)*(currentActivity==='cook'&&key==='eat'?2:1));
+ let ticket=Math.random()*weights.reduce((sum,weight)=>sum+weight,0);
+ return choices.find((key,index)=>{ticket-=weights[index];return ticket<0;})??choices.at(-1);
+}
+function showTripStatus(){
+ const trip=transition;
+ const room=activities[trip.key].label.split(' · ')[0];
+ const phase=trip.phase==='rise'?'正在起身':trip.phase==='walk'?'正在步行至':'已到达';
+ $('#activityStatus').textContent=phase+' · '+room;
 }
 function nextActivity(reroute=false){
  const key=pickActivity();
@@ -421,7 +480,7 @@ function nextActivity(reroute=false){
  const points=[...outgoing,hall,...routes[key].slice().reverse(),[activities[key].x,activities[key].z]];
  transition={key,points,index:0,returnUntil:outgoing.length+1,phase:oldTrip?'walk':'rise',elapsed:0,travel:0,speed:0};
  if(transition.phase==='walk'){person.position.y=0;buildPose({pose:'stand'},true);}
- $('#activityStatus').textContent='正在前往 '+activities[key].label.split(' · ')[0];
+ showTripStatus();
 }
 function animateActivity(dt,ms){
  if(!transition){
@@ -441,6 +500,7 @@ function animateActivity(dt,ms){
   if(trip.elapsed>=.65){
    buildPose({pose:'stand'},true);
    trip.phase='walk';
+   showTripStatus();
    trip.elapsed=0;
   }
   return;
@@ -478,6 +538,7 @@ function animateActivity(dt,ms){
   });
   if(distance<=step&&++trip.index===trip.points.length){
    trip.phase='settle';
+   showTripStatus();
    trip.elapsed=0;
    person.rotation.y=to.angle;
    buildPose(to);
@@ -495,7 +556,7 @@ function animateActivity(dt,ms){
  }
 }
 showActivity(pickActivity());
-switchScheme(false);syncSite();let last=0;r.setAnimationLoop(ms=>{let dt=Math.min(.04,(ms-last)*.001);last=ms;if(spin)yaw+=dt*.25;animateActivity(dt,ms);animateBubble();if(mode==='inside'){cam.position.set(X(fx),1.54,Z(fz));cam.lookAt(X(fx)+Math.sin(yaw)*Math.cos(pitch),1.54+Math.sin(pitch),Z(fz)+Math.cos(yaw)*Math.cos(pitch));}else if(mode==='top'){
+switchScheme(false);syncSite();let last=0;r.setAnimationLoop(ms=>{let dt=Math.min(.04,(ms-last)*.001);last=ms;if(spin)yaw+=dt*.25;animateActivity(dt,ms);animateReaction();if(mode==='inside'){cam.position.set(X(fx),1.54,Z(fz));cam.lookAt(X(fx)+Math.sin(yaw)*Math.cos(pitch),1.54+Math.sin(pitch),Z(fz)+Math.cos(yaw)*Math.cos(pitch));}else if(mode==='top'){
  const half=dist*.35*Math.max(1,.76/cam.aspect);
  topCam.left=-half*cam.aspect;topCam.right=half*cam.aspect;
  topCam.top=half;topCam.bottom=-half;
