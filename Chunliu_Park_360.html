@@ -173,6 +173,120 @@ const site=new T.Group();scene.add(site);
 const floorStep=3;
 const lower=box(0,-4.5,0,9.12,9,12.75,crown,site);lower.castShadow=false;
 const base=box(0,-9.33,0,135,.2,135,mat(0xcdc9bd),site);base.castShadow=false;
+const windowStreet=new T.Group();
+scene.add(windowStreet);
+const streetLevel=-9.20;
+const path=box(2,streetLevel-.05,20,24,.10,2.6,mat(0xb5a69a),windowStreet);
+path.castShadow=false;
+const canopy=mat(0x536a44);
+box(.5,streetLevel+1.55,18.3,.32,3.1,.32,walnut,windowStreet);
+for(const [x,y,z,size] of [[.5,3.15,18.3,1.2],[-.35,2.82,18.1,.86],[1.35,2.94,18.45,.92]]){
+ const leaves=new T.Mesh(new T.IcosahedronGeometry(size,1),canopy);
+ leaves.position.set(x,streetLevel+y,z);
+ windowStreet.add(leaves);
+}
+function streetWalker(height,coat,backpack){
+ const group=new T.Group(),legs=[];
+ windowStreet.add(group);
+ const clothing=mat(coat), skin=mat(0xd9a67f), trousers=mat(0x333943);
+ box(0,height*.63,0,height*.25,height*.36,height*.16,clothing,group);
+ box(0,height*.89,0,height*.17,height*.19,height*.17,skin,group);
+ if(backpack)box(0,height*.65,-height*.13,height*.20,height*.24,height*.12,mat(backpack),group);
+ for(const side of [-1,1]){
+  const leg=new T.Group();
+  leg.position.set(side*height*.067,height*.46,0);
+  group.add(leg);
+  box(0,-height*.23,0,height*.10,height*.46,height*.105,trousers,leg);
+  legs.push(leg);
+ }
+ return {group,legs};
+}
+const schoolWalkers=[streetWalker(1.28,0xf2bc4e,0x31577c),streetWalker(1.39,0x568daf,0x9e3d45)];
+const dogWalker=streetWalker(1.72,0x8c593f);
+const dog=new T.Group(),cat=new T.Group();
+windowStreet.add(dog,cat);
+const fur=mat(0xb77947), catFur=mat(0xd99850);
+box(0,.31,0,.26,.24,.52,fur,dog);
+box(0,.42,.30,.24,.23,.26,fur,dog);
+box(0,.43,-.31,.05,.06,.19,fur,dog).rotation.x=.43;
+const dogLegs=[];
+for(const x of [-.086,.086])for(const z of [-.18,.18]){
+ const leg=new T.Group();
+ leg.position.set(x,.23,z);dog.add(leg);
+ box(0,-.11,0,.065,.23,.07,fur,leg);
+ dogLegs.push(leg);
+}
+box(0,.18,0,.27,.30,.43,catFur,cat);
+const catHead=new T.Group();
+catHead.position.set(0,.35,.20);cat.add(catHead);
+box(0,0,0,.24,.22,.20,catFur,catHead);
+for(const x of [-.075,.075])box(x,.13,0,.075,.12,.055,catFur,catHead).rotation.z=-x*3;
+box(0,.19,-.27,.06,.07,.29,catFur,cat).rotation.x=.27;
+cat.position.set(.9,streetLevel,19.25);
+cat.rotation.y=Math.PI;
+catHead.rotation.x=-.58;
+const feathers=mat(0x202734),whiteFeathers=mat(0xebedf1);
+const magpies=Array.from({length:2},()=>{
+ const group=new T.Group(),wings=[];
+ windowStreet.add(group);
+ box(0,0,0,.13,.14,.26,feathers,group);
+ box(0,-.035,.015,.12,.085,.20,whiteFeathers,group);
+ box(0,.045,.15,.105,.11,.105,feathers,group);
+ box(0,.012,-.25,.066,.025,.29,feathers,group);
+ for(const side of [-1,1]){
+  const wing=new T.Group();group.add(wing);
+  box(side*.16,0,-.045,.26,.026,.15,feathers,wing);
+  box(side*.12,.017,-.035,.105,.012,.10,whiteFeathers,wing);
+  wings.push(wing);
+ }
+ return {group,wings};
+});
+const lamp=box(6,streetLevel+2.38,19,.33,.14,.28,glow,windowStreet);
+box(6,streetLevel+1.16,19,.075,2.32,.075,trim,windowStreet);
+const pathLight=new T.PointLight(0xffc57e,35,7,2);
+pathLight.position.set(6,streetLevel+2.23,19);
+windowStreet.add(pathLight);
+let streetHour=0,schoolDay=false;
+function animateWindowStreet(ms){
+ const t=ms*.001,h=streetHour;
+ const school=schoolDay&&((h>=7&&h<8.75)||(h>=15.5&&h<17.5));
+ const walkingDog=(h>=6&&h<9)||(h>=16&&h<21.5);
+ function walk(actor,visible,phase,z,heading){
+  actor.group.visible=visible;
+  if(!visible)return;
+  actor.group.position.set(2+heading*((t*.9+phase)%17-8.5),streetLevel,z);
+  actor.group.rotation.y=heading*Math.PI/2;
+  actor.legs.forEach((leg,i)=>{leg.rotation.x=Math.sin(t*8+i*Math.PI)*.38;});
+ }
+ schoolWalkers.forEach((actor,i)=>walk(actor,school,3+i*1.6,20.5+i*.4,h<12?1:-1));
+ walk(dogWalker,walkingDog,11,19.7,1);
+ dog.visible=walkingDog;
+ dog.position.copy(dogWalker.group.position);
+ dog.position.x+=.75;
+ dog.position.z-=.28;
+ dog.rotation.y=Math.PI/2;
+ dogLegs.forEach((leg,i)=>{leg.rotation.x=Math.sin(t*12+(i===0||i===3?0:Math.PI))*.44;});
+ cat.visible=!nightLighting;
+ catHead.rotation.y=Math.sin(t*.8)*.34;
+ magpies.forEach(({group,wings},i)=>{
+  group.visible=!nightLighting;
+  const phase=t*.9+i*2.6;
+  const perched=i===0&&t%16<5;
+  group.position.set(perched?.58:.5+Math.cos(phase)*2.1,streetLevel+(perched?4.25:4.8+Math.sin(phase*2)*.45),perched?18.55:18.3+Math.sin(phase)*1.15);
+  group.rotation.y=perched?1.2:Math.atan2(-Math.sin(phase)*2.1,Math.cos(phase)*1.15);
+  wings.forEach((wing,j)=>{wing.rotation.z=(j===0?-1:1)*(perched?1.2:Math.sin(t*19+i)*.9);});
+ });
+ pathLight.visible=nightLighting;
+ lamp.material=nightLighting?glow:porcelain;
+}
+const windowView=document.createElement('button');
+windowView.textContent='看窗外';
+$('#rooms').after(windowView);
+windowView.onclick=()=>{
+ set('inside',0);
+ fx=746;fz=1754;yaw=0;pitch=-.56;
+ $('#badge').textContent='客厅 · 窗外街景';
+};
 const compassLabels=[];
 function label(str){const el=document.createElement('div');el.className='towerLabel';el.textContent=str;stage.append(el);compassLabels.push(el);return el;}
 const ownLabel=label('25号楼 · 4/4F');
@@ -278,6 +392,9 @@ function shade(){
  const now=beijingNow();
  const [season,month,day]=seasons[$('#season').selectedIndex];
  const hr=live?now.hour+now.minute/60:value('#hour');
+ streetHour=hr;
+ const weekday=new Date(Date.UTC(now.year,now.month-1,now.day)).getUTCDay();
+ schoolDay=weekday>=1&&weekday<=5;
  const name=live?`${now.year}-${String(now.month).padStart(2,'0')}-${String(now.day).padStart(2,'0')}`:season;
  const {az,alt}=solarPosition(now.year,live?now.month:month,live?now.day:day,hr);
  const night=alt<=0;
@@ -1624,6 +1741,7 @@ r.setAnimationLoop(ms=>{
  const seconds=lastFrame===null?0:(ms-lastFrame)*.001;
  lastFrame=ms;
  if(!document.hidden)advanceScene(seconds,ms);
+animateWindowStreet(ms);
 animateLivingRoom();animateReaction();animateMatch();animateCooking();animateRoutines();if(mode==='inside'){cam.position.set(X(fx),1.54,Z(fz));cam.lookAt(X(fx)+Math.sin(yaw)*Math.cos(pitch),1.54+Math.sin(pitch),Z(fz)+Math.cos(yaw)*Math.cos(pitch));}else if(mode==='top'){
  const half=dist*.35*Math.max(1,.76/cam.aspect);
  topCam.left=-half*cam.aspect;topCam.right=half*cam.aspect;
