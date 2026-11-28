@@ -99,7 +99,11 @@ toiletFixture.position.set(X(562),0,Z(695));
 scene.add(toiletFixture);
 const toiletTank=at(565,678,.37,.34,.55,.20,porcelain);
 const toiletBowl=sphere(562,695,.30,.185,porcelain,.62);
-at(474,566,.027,.56,.04,.60,tile);const shower=at(503,578,1.05,.026,1.96,.77,glass);shower.castShadow=false;high.push(shower);at(567,570,.42,.51,.84,.51,pale);at(567,596,.43,.35,.31,.025,black);
+at(474,566,.027,.56,.04,.60,tile);const shower=at(503,578,1.05,.026,1.96,.77,glass);shower.castShadow=false;high.push(shower);
+const washingMachine=furniture(567,770,-Math.PI/2,scene,b=>{
+ b(0,.42,0,.32,.84,.51,pale);
+ b(0,.43,.26,.24,.31,.025,black);
+});
 // Simple framed prints.
 function art(x,z,w,a){const q=at(x,z,1.63,w,.51,.047,walnut);q.rotation.y=a;const v=at(x,z,1.63,w-.066,.445,.050,linen);v.rotation.y=a;high.push(q,v);}
 art(946,1531,1.12,Math.PI/2);art(303,1249,.84,0);
