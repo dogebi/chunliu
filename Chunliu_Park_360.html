@@ -299,6 +299,65 @@ const routes={
  phone:[[668,1027],[620,1027],[550,1064]]
 };
 const hall=[520,1100];
+// TV 화면에 축구 경기와 점수판을 캔버스 텍스처로 그린다.
+const matchCanvas=document.createElement('canvas');
+matchCanvas.width=512;
+matchCanvas.height=256;
+const matchCtx=matchCanvas.getContext('2d');
+const matchTexture=new T.CanvasTexture(matchCanvas);
+matchTexture.colorSpace=T.SRGBColorSpace;
+const matchScreen=new T.Mesh(new T.PlaneGeometry(1.32,.58),
+ new T.MeshBasicMaterial({map:matchTexture,toneMapped:false}));
+matchScreen.position.x=.011;
+matchScreen.rotation.y=Math.PI/2;
+matchScreen.visible=false;
+television.add(matchScreen);
+
+const passes=[[89,163],[162,114],[236,180],[310,98],[377,132],[457,128]];
+let matchFrame=-1;
+function animateMatch(){
+ matchScreen.visible=currentActivity==='tv'&&!transition;
+ if(!matchScreen.visible){matchFrame=-1;return;}
+ const frame=Math.floor(idleTime*20);
+ if(frame===matchFrame)return;
+ matchFrame=frame;
+ const time=idleTime%9;
+ const ctx=matchCtx;
+ ctx.fillStyle='#10201b';ctx.fillRect(0,0,512,256);
+ for(let i=0;i<10;i++){
+  ctx.fillStyle=i%2?'#35844e':'#3c9056';
+  ctx.fillRect(20+i*47,36,47,202);
+ }
+ ctx.strokeStyle='#ecf5e4';ctx.lineWidth=2;
+ ctx.strokeRect(40,50,432,175);
+ ctx.strokeRect(40,99,55,77);ctx.strokeRect(417,99,55,77);
+ ctx.strokeRect(29,120,11,35);ctx.strokeRect(472,120,11,35);
+ ctx.beginPath();ctx.moveTo(256,50);ctx.lineTo(256,225);ctx.stroke();
+ ctx.beginPath();ctx.arc(256,137.5,27,0,Math.PI*2);ctx.stroke();
+ const phase=Math.min(passes.length-1,time/1.38);
+ const pass=Math.min(passes.length-2,Math.floor(phase));
+ const [x1,y1]=passes[pass], [x2,y2]=passes[pass+1];
+ const ballX=T.MathUtils.lerp(x1,x2,phase-pass),ballY=T.MathUtils.lerp(y1,y2,phase-pass);
+ for(let i=0;i<12;i++){
+  const team=i<6;
+  const x=80+(i%6)*65+Math.sin(time*1.9+i*1.7)*22+(team?12:-12);
+  const y=(team?83:175)+Math.cos(time*1.45+i*2.2)*24;
+  ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);
+  ctx.fillStyle=team?'#ff665e':'#81c7ff';ctx.fill();ctx.strokeStyle='#182b24';ctx.stroke();
+ }
+ ctx.beginPath();ctx.arc(ballX,ballY,4.5,0,Math.PI*2);
+ ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#26372b';ctx.stroke();
+ const score=Math.floor(idleTime/9)+(time>=6.9?1:0);
+ ctx.fillStyle='#10201b';ctx.fillRect(22,7,214,23);
+ ctx.fillStyle='#fff';ctx.font='bold 15px system-ui, sans-serif';
+ ctx.fillText(`红队  ${score} : 0  蓝队`,31,24);
+ if(time>=6.9&&time<8.1){
+  ctx.fillStyle='#182b24';ctx.fillRect(182,103,148,45);
+  ctx.fillStyle='#fff3a0';ctx.font='bold 25px system-ui, sans-serif';
+  ctx.fillText('进球！',220,134);
+ }
+ matchTexture.needsUpdate=true;
+}
 const activityCues={
  tv:[['开心','happy'],['伤心','sad']],
  cook:[['快熟了','focus'],['闻起来不错','happy']],
@@ -390,7 +449,7 @@ function showActivity(key){
  xuPending={key,votes:Object.fromEntries(xuExperts(key,xuSimHour??beijingNow().hour).map(row=>[row.id,row.v]))};
  xuSchedule();
  $('#activityStatus').textContent='运行中 · '+action.label;
- television.material=key==='tv'?screen:black;
+ matchScreen.visible=key==='tv';
  person.position.set(X(action.x),action.base,Z(action.z));
  person.rotation.y=action.angle;
  buildPose(action);
@@ -1143,7 +1202,7 @@ function animateActivity(dt,ms){
  }
 }
 showActivity(pickActivity());
-switchScheme(false);syncSite();let last=0;r.setAnimationLoop(ms=>{let dt=Math.min(.04,(ms-last)*.001);last=ms;if(spin)yaw+=dt*.25;animateActivity(dt,ms);animateReaction();if(mode==='inside'){cam.position.set(X(fx),1.54,Z(fz));cam.lookAt(X(fx)+Math.sin(yaw)*Math.cos(pitch),1.54+Math.sin(pitch),Z(fz)+Math.cos(yaw)*Math.cos(pitch));}else if(mode==='top'){
+switchScheme(false);syncSite();let last=0;r.setAnimationLoop(ms=>{let dt=Math.min(.04,(ms-last)*.001);last=ms;if(spin)yaw+=dt*.25;animateActivity(dt,ms);animateReaction();animateMatch();if(mode==='inside'){cam.position.set(X(fx),1.54,Z(fz));cam.lookAt(X(fx)+Math.sin(yaw)*Math.cos(pitch),1.54+Math.sin(pitch),Z(fz)+Math.cos(yaw)*Math.cos(pitch));}else if(mode==='top'){
  const half=dist*.35*Math.max(1,.76/cam.aspect);
  topCam.left=-half*cam.aspect;topCam.right=half*cam.aspect;
  topCam.top=half;topCam.bottom=-half;
