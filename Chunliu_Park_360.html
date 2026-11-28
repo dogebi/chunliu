@@ -529,6 +529,7 @@ for(const angle of [0,Math.PI/2]){
 }
 scene.add(sparkle);
 const coffeeCup=new T.Group();scene.add(coffeeCup);
+const lipPoint=new T.Vector3(),cupRimOffset=new T.Vector3(),sipTarget=new T.Vector3();
 const mug=new T.Mesh(new T.LatheGeometry([
  new T.Vector2(0,0),new T.Vector2(.045,0),new T.Vector2(.049,.072),
  new T.Vector2(.044,.074),new T.Vector2(.039,.012),new T.Vector2(0,.012)
@@ -611,8 +612,17 @@ function animateRoutines(){
   const raise=T.MathUtils.smoothstep(t,2,4);
   const sip=T.MathUtils.smoothstep(t,5.4,7.1)*(1-T.MathUtils.smoothstep(t,9,11.5));
   const lift=raise*(1-T.MathUtils.smoothstep(t,10,12));
-  coffeeCup.position.set(X(742),.754+.22*lift+.16*sip,Z(1106-15*lift-9*sip));
-  coffeeCup.rotation.x=-.32*sip;
+  const blowing=raise*(1-T.MathUtils.smoothstep(t,4.8,5.4));
+  const head=avatarFace.head;
+  head.rotation.x=.13*blowing-.12*sip+.025*blowing*Math.sin(t*12);
+  coffeeCup.rotation.set(-.28*sip,person.rotation.y,0);
+  coffeeCup.position.set(X(742),.754+.22*lift,Z(1106-15*lift));
+  head.localToWorld(lipPoint.set(0,-.102,.18));
+  // Match the near rim to the lips with enough clearance for the cup wall.
+  cupRimOffset.set(0,.074,-.049).applyQuaternion(coffeeCup.quaternion);
+  sipTarget.set(0,-.012,.032).applyAxisAngle(T.Object3D.DEFAULT_UP,person.rotation.y);
+  sipTarget.add(lipPoint).sub(cupRimOffset);
+  coffeeCup.position.lerp(sipTarget,sip);
   steam.forEach((puff,index)=>{
    const age=(t*.65+index/steam.length)%1;
    puff.position.set(age*.09*(t<5?1:.25),.08+age*.33,0);
@@ -620,8 +630,6 @@ function animateRoutines(){
    puff.material.opacity=.44*Math.sin(age*Math.PI)*(1-sip);
   });
   walkArms[1].rotation.x=-.20-.45*lift-.30*sip;
-  const blowing=raise*(1-T.MathUtils.smoothstep(t,4.8,5.4));
-  avatarFace.head.rotation.x=.13*blowing-.12*sip+.025*blowing*Math.sin(t*12);
   routineStatus(t<5.4?'blow':'sip',t<5.4?'餐桌 · 吹凉咖啡':'餐桌 · 小口喝咖啡');
  }
  if(active&&key==='stretch'){
