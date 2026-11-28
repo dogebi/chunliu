@@ -420,6 +420,75 @@ function animateMatch(){
  }
  matchTexture.needsUpdate=true;
 }
+// 조리 중 웍, 가스 불꽃, 연기를 장면에 표시한다.
+const cooking=new T.Group();
+cooking.position.set(X(803),.955,Z(709));
+cooking.visible=false;
+scene.add(cooking);
+const wok=new T.Group();
+cooking.add(wok);
+const wokMaterial=mat(0x292b2d,{metalness:.48,roughness:.43,side:T.DoubleSide});
+wok.add(new T.Mesh(new T.LatheGeometry([
+ new T.Vector2(0,0),new T.Vector2(.076,0),new T.Vector2(.144,.024),
+ new T.Vector2(.201,.064),new T.Vector2(.222,.115)
+],32),wokMaterial));
+box(-.277,.070,0,.145,.035,.047,black,wok).rotation.z=-.15;
+const ingredients=[0x7aaf4a,0xdf7138,0xe2bc57].map(color=>mat(color));
+const food=Array.from({length:12},(_,i)=>{
+ const angle=i*2.4;
+ return box(Math.cos(angle)*.124,.055,Math.sin(angle)*.124,.046,.026,.033,ingredients[i%3],wok);
+});
+const gasBlue=new T.MeshBasicMaterial({color:0x43baff});
+const gasTip=new T.MeshBasicMaterial({color:0xffb05e});
+const flameGeo=new T.ConeGeometry(.022,.072,7);
+const flameTips=Array.from({length:10},(_,i)=>{
+ const a=i*Math.PI/5;
+ const flame=new T.Mesh(flameGeo,i%4===0?gasTip:gasBlue);
+ flame.position.set(Math.cos(a)*.083,.045,Math.sin(a)*.083);
+ cooking.add(flame);
+ return flame;
+});
+const flameLight=new T.PointLight(0x4b9dff,1.2,.65,2);
+flameLight.position.y=.07;
+cooking.add(flameLight);
+const smokeCanvas=document.createElement('canvas');
+smokeCanvas.width=smokeCanvas.height=64;
+const smokeCtx=smokeCanvas.getContext('2d');
+const grad=smokeCtx.createRadialGradient(32,32,3,32,32,30);
+grad.addColorStop(0,'rgba(238,234,226,.85)');
+grad.addColorStop(.55,'rgba(221,217,211,.40)');
+grad.addColorStop(1,'rgba(210,207,201,0)');
+smokeCtx.fillStyle=grad;
+smokeCtx.fillRect(0,0,64,64);
+const smokeTexture=new T.CanvasTexture(smokeCanvas);
+smokeTexture.colorSpace=T.SRGBColorSpace;
+const smoke=Array.from({length:6},()=>{
+ const puff=new T.Sprite(new T.SpriteMaterial({map:smokeTexture,transparent:true,depthWrite:false}));
+ cooking.add(puff);
+ return puff;
+});
+
+function animateCooking(){
+ cooking.visible=currentActivity==='cook'&&!transition;
+ if(!cooking.visible)return;
+ const time=idleTime;
+ const toss=Math.max(0,Math.sin(time*4.5))**3;
+ wok.position.set(-.055*toss,.071+.115*toss,0);
+ wok.rotation.z=.37*toss;
+ food.forEach((piece,index)=>{
+  piece.position.y=.055+toss*(.046+(index%3)*.035);
+  piece.rotation.z=toss*Math.sin(index+time*6)*.9;
+ });
+ walkArms.forEach((arm,index)=>{arm.rotation.x=-.12-toss*(index?.27:.17);});
+ flameTips.forEach((flame,index)=>{flame.scale.y=.69+.28*Math.sin(time*23+index*2.1);});
+ flameLight.intensity=.9+.25*Math.sin(time*19);
+ smoke.forEach((puff,index)=>{
+  const age=(time*.43+index/smoke.length)%1;
+  puff.position.set(Math.sin(age*3.8+index)*.10*age,.21+age*.83,Math.cos(age*4+index)*.09*age);
+  puff.scale.setScalar(.14+age*.52);
+  puff.material.opacity=.55*Math.sin(age*Math.PI)*(1-age*.5);
+ });
+}
 const activityCues={
  tv:[['开心','happy'],['伤心','sad']],
  cook:[['快熟了','focus'],['闻起来不错','happy']],
@@ -614,7 +683,7 @@ function buildPose(action,walking=false){
   const arm=new T.Group();
   arm.position.y=hip+.40;
   body.add(arm);
-  if(walking)walkArms.push(arm);
+  if(walking||action.prop==='pan')walkArms.push(arm);
   const elbow=[side*.23,-.20,.12];
   const reaching=!!action.prop;
   const hand=[side*.14,reaching?-.15:-.36,reaching?.31:.18];
@@ -629,12 +698,11 @@ function buildPose(action,walking=false){
   device.rotation.x=action.prop==='phone'?.6:0;
  }else if(action.prop==='book'){
   for(const x of [-.10,.10])box(x,hip+.25,.33,.20,.026,.23,pale,body).rotation.z=x*.8;
- }else if(action.prop==='pan'||action.prop==='food'){
-  const utensil=new T.Mesh(new T.CylinderGeometry(.15,.13,.045,20),action.prop==='pan'?black:porcelain);
-  utensil.position.set(0,hip+.16,action.prop==='pan'?.55:.51);
-  body.add(utensil);
-  if(action.prop==='food')bodySphere(body,0,hip+.19,.51,.08,green).scale.y=.42;
-  else box(0,hip+.16,.36,.045,.036,.20,black,body);
+ }else if(action.prop==='food'){
+  const dish=new T.Mesh(new T.CylinderGeometry(.15,.13,.045,20),porcelain);
+  dish.position.set(0,hip+.16,.51);
+  body.add(dish);
+  bodySphere(body,0,hip+.19,.51,.08,green).scale.y=.42;
  }
 }
 /* ── 小xu 的智能内核 ──────────────────────────────────────────────
@@ -1264,7 +1332,7 @@ function animateActivity(dt,ms){
  }
 }
 showActivity(pickActivity());
-switchScheme(false);syncSite();refreshWeather();setInterval(refreshWeather,600000);let last=0;r.setAnimationLoop(ms=>{let dt=Math.min(.04,(ms-last)*.001);last=ms;if(spin)yaw+=dt*.25;animateActivity(dt,ms);animateReaction();animateMatch();if(mode==='inside'){cam.position.set(X(fx),1.54,Z(fz));cam.lookAt(X(fx)+Math.sin(yaw)*Math.cos(pitch),1.54+Math.sin(pitch),Z(fz)+Math.cos(yaw)*Math.cos(pitch));}else if(mode==='top'){
+switchScheme(false);syncSite();refreshWeather();setInterval(refreshWeather,600000);let last=0;r.setAnimationLoop(ms=>{let dt=Math.min(.04,(ms-last)*.001);last=ms;if(spin)yaw+=dt*.25;animateActivity(dt,ms);animateReaction();animateMatch();animateCooking();if(mode==='inside'){cam.position.set(X(fx),1.54,Z(fz));cam.lookAt(X(fx)+Math.sin(yaw)*Math.cos(pitch),1.54+Math.sin(pitch),Z(fz)+Math.cos(yaw)*Math.cos(pitch));}else if(mode==='top'){
  const half=dist*.35*Math.max(1,.76/cam.aspect);
  topCam.left=-half*cam.aspect;topCam.right=half*cam.aspect;
  topCam.top=half;topCam.bottom=-half;
