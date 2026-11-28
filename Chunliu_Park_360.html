@@ -342,6 +342,7 @@ function limb(parent,a,b,radius,material){
 }
 
 const activities={
+ window:{label:'客厅 · 窗前看风景',x:746,z:1700,base:0,angle:0,pose:'stand'},
  tv:{label:'客厅 · 坐着看电视',x:898,z:1525,base:.47,angle:-Math.PI/2,pose:'sit',prop:'remote'},
  cook:{label:'厨房 · 做饭',x:748,z:711,base:0,angle:Math.PI/2,pose:'stand',prop:'pan'},
  toilet:{label:'卫生间 · 如厕',x:562,z:695,base:.43,angle:0,pose:'sit'},
@@ -356,6 +357,7 @@ const activities={
 };
 let currentActivity;
 const routes={
+ window:[[819,1690],[827,1325],[625,1280],[588,1230],[578,1120]],
  tv:[[841,1525],[827,1325],[625,1280],[588,1230],[578,1120]],
  recline:[[841,1533],[827,1325],[625,1280],[588,1230],[578,1120]],
  sleep:[[418,1366],[490,1366],[500,1239],[510,1185]],
@@ -649,7 +651,7 @@ function renderMirror(ms){
  mirrorView.visible=true;
 }
 const activityCues={
- tv:[['开心','happy'],['伤心','sad']],
+ tv:[['开心','happy'],['伤心','sad']],window:[['看看外面','neutral'],['外面真安静','focus']],
  cook:[['快熟了','focus'],['闻起来不错','happy']],
  toilet:[['稍等一下','neutral']],wash:[['收拾好了','happy']],coffee:[['有点烫','focus']],stretch:[['早上好','happy']],
  sleep:[['Zzz','sleep']],
@@ -688,6 +690,40 @@ bubble.visible=false;
 person.add(bubble);
 let avatarFace;
 
+// TV를 보다가 일어서서 반응한 뒤 다시 앉고, 창가에서는 밖을 둘러본다.
+function animateLivingRoom(){
+ if(transition)return;
+ if(currentActivity==='window'){
+  avatarFace.head.rotation.y=.29*Math.sin(idleTime*.66);
+  avatarFace.head.rotation.x=-.075+.035*Math.sin(idleTime*.9);
+  return;
+ }
+ if(currentActivity!=='tv')return;
+ const elapsed=idleTime-tvReactionAt;
+ if(elapsed<0)return;
+ const action=activities.tv;
+ if(!tvStanding&&elapsed<3.9){
+  tvStanding=true;
+  buildPose({pose:'stand',prop:'remote'});
+ }
+ if(!tvStanding)return;
+ if(elapsed>=3.9){
+  tvStanding=false;
+  person.position.set(X(action.x),action.base,Z(action.z));
+  buildPose(action);
+  routineStatus('tv-seated','客厅 · 坐着看电视');
+  return;
+ }
+ const stand=T.MathUtils.smoothstep(elapsed,0,.58)*(1-T.MathUtils.smoothstep(elapsed,3.25,3.9));
+ person.position.set(X(T.MathUtils.lerp(action.x,840,stand)),.055*(1-stand),Z(action.z));
+ body.position.y=-.24*(1-stand);
+ avatarFace.head.rotation.y=.12*Math.sin(elapsed*7)*stand;
+ walkArms.forEach((arm,index)=>{
+  arm.rotation.x=-stand*(index?1.38:1.77)+.29*stand*Math.sin(elapsed*9+index*Math.PI/2);
+  arm.rotation.z=index?-.24*stand:.24*stand;
+ });
+ routineStatus('tv-excited','客厅 · 激动得站起来吐槽');
+}
 function animateReaction(){
  const action=activities[currentActivity];
  const mood=!transition
@@ -695,11 +731,12 @@ function animateReaction(){
   : 'neutral';
  let expression=mood;
  const start=currentActivity==='sleep'?4:.75;
- const cycle=idleTime-start;
- const interval=currentActivity==='sleep'||currentActivity==='toilet'?12:4.4;
+ const cycle=tvStanding?idleTime-tvReactionAt:idleTime-start;
+ const interval=tvStanding?4:currentActivity==='sleep'||currentActivity==='toilet'?12:4.4;
  const elapsed=cycle%interval;
  let cues=activityCues[currentActivity];
- if(xuNeeds.bladder>.78&&currentActivity!=='toilet')cues=[['想去卫生间','neutral'],...cues];
+ if(tvStanding)cues=[['靠，这球都能丢！','sad']];
+ else if(xuNeeds.bladder>.78&&currentActivity!=='toilet')cues=[['想去卫生间','neutral'],...cues];
  else if(xuNeeds.hunger>.70&&currentActivity!=='eat'&&currentActivity!=='cook')cues=[['有点饿','neutral'],...cues];
  bubble.visible=!transition&&cycle>=0&&elapsed<3.1;
  if(bubble.visible){
@@ -711,7 +748,7 @@ function animateReaction(){
   const size=.74+.48*rise;
   bubble.scale.set(size,size*.4,1);
   const lying=action.pose==='lie';
-  bubble.position.set(0,(lying?.62:action.pose==='sit'?1.13:1.94)+.30*rise,lying?-.55:0);
+  bubble.position.set(0,(lying?.62:action.pose==='sit'&&!tvStanding?1.13:1.94)+.30*rise,lying?-.55:0);
  }
  if(avatarFace){
   const blink=expression==='sleep'||(!transition&&idleTime>1&&idleTime%4.3<.13);
@@ -724,6 +761,8 @@ const walkLegs=[];
 const walkArms=[];
 let transition;
 let idleTime=0;
+let tvReactionAt=Infinity;
+let tvStanding=false;
 
 function showActivity(key){
  const action=activities[key];
@@ -733,6 +772,8 @@ function showActivity(key){
  }
  currentActivity=key;
  idleTime=0;
+ tvStanding=false;
+ tvReactionAt=key==='tv'&&Math.random()<.65?7.2+Math.random()*.6:Infinity;
  xuApply(key);
  xuRemember(key);
  xuStat(key,'visits');
@@ -879,15 +920,15 @@ function buildPose(action,walking=false){
    需求条和"为什么"是显式画出来的 — 决策可见, 才不像随机数。            */
 const XU_MEM='chunliu.xiaoxu.journal.v1',XU_STATE='chunliu.xiaoxu.state.v1';
 const xuNeeds={hunger:.34,fatigue:.40,boredom:.44,bladder:.20};
-const xuDwell={coffee:13,wash:12,stretch:7,tv:34,recline:30,sleep:60,read:26,cook:16,eat:14,phone:15,toilet:8};
+const xuDwell={window:12,coffee:13,wash:12,stretch:7,tv:34,recline:30,sleep:60,read:26,cook:16,eat:14,phone:15,toilet:8};
 const xuEffect={
  eat:{hunger:-.62,boredom:-.06},cook:{hunger:-.22,boredom:-.12},
  sleep:{fatigue:-.55,boredom:-.15,hunger:.05},tv:{boredom:-.38,fatigue:.04},
  recline:{boredom:-.30,fatigue:-.12},read:{boredom:-.40,fatigue:.05},
- coffee:{fatigue:-.10,boredom:-.08},phone:{boredom:-.22},toilet:{bladder:-.85}
+ coffee:{fatigue:-.10,boredom:-.08},window:{boredom:-.14},phone:{boredom:-.22},toilet:{bladder:-.85}
 };
 const xuDrive={hunger:{eat:1.6,cook:.6},fatigue:{sleep:1.5,recline:.5,coffee:.45},
- boredom:{tv:1.1,recline:.9,read:.9,phone:.5},bladder:{toilet:2}};
+ boredom:{tv:1.1,recline:.9,read:.9,phone:.5,window:.35},bladder:{toilet:2}};
 const xuWindow={
  sleep:h=>h<5||h>=23?1:h<7?.85:h<20?.05:.4,
  eat:h=>(h>=6.5&&h<8.5)||(h>=11&&h<13)||(h>=17.5&&h<20)?1:.25,
@@ -897,6 +938,7 @@ const xuWindow={
  tv:h=>h>=19&&h<23?1:h>=13&&h<19?.6:.15,
  recline:h=>h>=20||h<7?.85:.4,
  read:h=>h>=9&&h<18?1:.3,
+ window:h=>h>=7&&h<18?.58:.24,
  phone:()=>.5
 };
 const xuNeedLabels={hunger:'饥饿',fatigue:'困倦',boredom:'无聊',bladder:'内急'};
@@ -1420,7 +1462,9 @@ function nextActivity(reroute=false){
    : oldTrip.points.slice(oldTrip.returnUntil,oldTrip.index).reverse()
   : routes[currentActivity];
  const destination=[activities[key].x,activities[key].z];
- const points=followUp==='wash'?[[497,725],[496,747],[504,832],destination]:[...outgoing,hall,...routes[key].slice().reverse(),destination];
+ const points=followUp==='wash'?[[497,725],[496,747],[504,832],destination]
+  : !oldTrip&&currentActivity==='tv'&&key==='window'?[[841,1525],[833,1632],[820,1690],destination]
+  : [...outgoing,hall,...routes[key].slice().reverse(),destination];
  transition={key,points,index:0,returnUntil:outgoing.length+1,phase:oldTrip||followUp==='wash'?'walk':'rise',elapsed:0,travel:0,speed:0,
   hesitate:xuChainView&&xuChainView.escalate?.72:1};
  if(transition.phase==='walk'){person.position.y=0;buildPose({pose:'stand'},true);}
@@ -1432,7 +1476,7 @@ function animateActivity(dt,ms){
   body.position.y=.012*Math.sin(ms*(activities[currentActivity].pose==='lie'?.0019:.003));
   idleTime+=dt;
   const minimum=({toilet:8,wash:12,coffee:13,stretch:7,sleep:6})[currentActivity]??0;
-  if(idleTime>=Math.max(minimum,xuGoal()))nextActivity();
+  if(!tvStanding&&idleTime>=Math.max(minimum,xuGoal()))nextActivity();
   return;
  }
  const trip=transition;
@@ -1502,7 +1546,7 @@ function animateActivity(dt,ms){
  }
 }
 showActivity(pickActivity());
-switchScheme(false);syncSite();refreshWeather();setInterval(refreshWeather,600000);let last=0;r.setAnimationLoop(ms=>{let dt=Math.min(.04,(ms-last)*.001);last=ms;if(spin)yaw+=dt*.25;animateActivity(dt,ms);animateReaction();animateMatch();animateCooking();animateRoutines();if(mode==='inside'){cam.position.set(X(fx),1.54,Z(fz));cam.lookAt(X(fx)+Math.sin(yaw)*Math.cos(pitch),1.54+Math.sin(pitch),Z(fz)+Math.cos(yaw)*Math.cos(pitch));}else if(mode==='top'){
+switchScheme(false);syncSite();refreshWeather();setInterval(refreshWeather,600000);let last=0;r.setAnimationLoop(ms=>{let dt=Math.min(.04,(ms-last)*.001);last=ms;if(spin)yaw+=dt*.25;animateActivity(dt,ms);animateLivingRoom();animateReaction();animateMatch();animateCooking();animateRoutines();if(mode==='inside'){cam.position.set(X(fx),1.54,Z(fz));cam.lookAt(X(fx)+Math.sin(yaw)*Math.cos(pitch),1.54+Math.sin(pitch),Z(fz)+Math.cos(yaw)*Math.cos(pitch));}else if(mode==='top'){
  const half=dist*.35*Math.max(1,.76/cam.aspect);
  topCam.left=-half*cam.aspect;topCam.right=half*cam.aspect;
  topCam.top=half;topCam.bottom=-half;
