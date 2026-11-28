@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><link rel="icon" href="data:,"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>春柳公园 · 360° 装修设计</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#e5e1da;color:#302822;font:14px system-ui,sans-serif}main{display:grid;grid-template-columns:300px 1fr;height:100dvh}aside{padding:30px 22px;background:#fcf9f3;overflow:auto;z-index:2;border-right:1px solid #ddd4c8}small{color:#82634a;letter-spacing:2px}h1{font-size:30px;margin:9px 0}p{line-height:1.65;color:#66594e}hr{border:0;border-top:1px solid #e7ded3;margin:18px 0}button{border:1px solid #dacfc1;padding:9px 11px;background:#fffaf4;border-radius:10px;color:#302822;cursor:pointer;font:inherit}button.on{background:#533c2d;color:white;border-color:#533c2d}button:focus-visible{outline:3px solid #bc8a50}.grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.grid button{text-align:left;display:flex;justify-content:space-between;gap:3px}.grid span{opacity:.73;font-size:11px}.stage{min-width:0;min-height:0;position:relative;overflow:hidden}canvas{display:block;touch-action:none;cursor:grab}.tip{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);padding:8px 12px;background:#fffc;border-radius:20px;white-space:nowrap;pointer-events:none;font-size:12px}.badge{position:absolute;top:14px;left:14px;background:#fffdf4e9;padding:9px 13px;border-radius:12px;pointer-events:none}.muted{font-size:12px}.error{position:absolute;top:40%;width:100%;padding:24px;text-align:center}.modes{display:flex;gap:6px;flex-wrap:wrap}@media(max-width:680px){main{grid-template-columns:1fr;grid-template-rows:minmax(330px,62dvh) auto;height:auto}.stage{grid-row:1}aside{padding:16px}.grid{grid-template-columns:repeat(3,1fr)}h1{font-size:23px}hr{margin:11px 0}.tip{bottom:9px}}
-.solar{background:#f2e9dc;padding:11px;border-radius:12px}.solar select,.solar input[type=number]{border:1px solid #d6c5b2;border-radius:6px;padding:4px;background:#fffaf4;color:inherit;width:72px}.solar label{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:5px 0}.solar input[type=range]{width:100%;accent-color:#93643e}.solar p{margin:5px 0}.solar details{margin-top:7px}canvas:focus-visible{outline:3px solid #bc8a50;outline-offset:-3px}.xu-why{margin:4px 0 0;font-size:11px;line-height:1.5;color:#8a6a4c}.xu-needs{display:grid;gap:4px;margin:8px 0 0}.xu-need{display:grid;grid-template-columns:34px 1fr 34px;align-items:center;gap:6px;font-size:11px;color:#5b4a3c}.xu-need i{display:block;height:6px;border:1px solid #d9c9b6;border-radius:3px;background:#fffaf4;overflow:hidden}.xu-need i b{display:block;height:100%;width:0;background:#bc8a50}.xu-need.full em{color:#b2543f}.xu-need em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:#8a6a4c}.xu-log{list-style:none;margin:8px 0 0;padding:0;font-size:11px;display:grid;gap:2px}.xu-log li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted #e2d5c3;padding-bottom:2px;color:#5b4a3c}.xu-log li span:first-child{font-variant-numeric:tabular-nums;color:#8a6a4c}.xu-recall{margin:6px 0 0;font-size:11px;color:#8a6a4c}.xu-votes{display:grid;gap:3px;margin:8px 0 0;padding-top:6px;border-top:1px dotted #e2d5c3}.xu-votes::before{content:'决策投票 · 6 位专家加权';font-size:10px;color:#9a8570;letter-spacing:.5px}.xu-vote{display:grid;grid-template-columns:34px 1fr 28px;align-items:center;gap:6px;font-size:10px;color:#6a5748}.xu-vote i{display:block;height:5px;border-radius:3px;background:#efe3d3;overflow:hidden}.xu-vote i b{display:block;height:100%;width:0;background:#8a9a7b}.xu-vote em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:#8a6a4c}.xu-plan{margin:6px 0 0;font-size:11px;color:#8a6a4c}.xu-chain{margin:4px 0 0;font-size:10px;color:#8a6a4c;line-height:1.5;font-variant-numeric:tabular-nums}.xu-chain b{font-weight:600;color:#6a5748}.xu-chain s{color:#b3a291}.xu-chain .esc{color:#b2543f}.xu-cal{display:grid;gap:2px;margin:6px 0 0;padding-top:6px;border-top:1px dotted #e2d5c3;font-size:10px;color:#6a5748}.xu-cal::before{content:'专家校准 · 结果回写权重';font-size:10px;color:#9a8570;letter-spacing:.5px}.xu-cal div{display:grid;grid-template-columns:34px 1fr 26px;align-items:center;gap:6px}.xu-cal i{display:block;height:4px;border-radius:2px;background:#efe3d3;overflow:hidden}.xu-cal i b{display:block;height:100%;width:0;background:#a8845e}.xu-cal em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:#8a6a4c}.xu-rank{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px;font-size:11px;color:#5b4a3c}.xu-rank::before{content:'偏好榜 · 对比均分';grid-column:1/-1;font-size:10px;color:#9a8570;letter-spacing:.5px}.xu-rank li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;border-bottom:1px dotted #e2d5c3;padding-bottom:2px}.xu-rank b{font-weight:600;color:#93643e;font-variant-numeric:tabular-nums}.xu-rank small{grid-column:1/-1;color:#9a8570;font-size:10px}.towerLabel{position:absolute;transform:translate(-50%,-110%);white-space:nowrap;pointer-events:none;background:#fff9ee;color:#3a2e25;padding:4px 7px;border-radius:7px;font-size:11px}</style></head><body><main><aside><small>CHUNLIU / INTERIOR STUDY</small><h1>春柳公园 · 360°</h1><p>P 户型 · 暖木色 × 鼠尾草绿<br>米白墙、橡木地板与亚麻软装</p><div class="modes"><button id="orbit" class="on">360° 鸟瞰</button><button id="top">正俯视</button><button id="spin">自动旋转</button></div><hr><p>同一户型，两种家具布置</p><div class="modes"><button id="study" class="on" aria-pressed="true">两卧＋衣帽书房</button><button id="third" aria-pressed="false">三卧</button></div><hr><p>选择房间，进入室内环视</p><div class="grid" id="rooms"></div><hr><section class="solar" aria-label="小xu的生活场景"><b>小xu的日常</b><p id="activityStatus" class="muted"></p><p id="xuWhy" class="xu-why"></p><div class="xu-votes" id="xuVotes" aria-label="决策投票（加权专家）"></div><p id="xuChain" class="xu-chain" aria-label="判定链（逐跳校验）"></p><p id="xuPlan" class="xu-plan" aria-label="自己预约的下一步"></p><ol class="xu-rank" id="xuRank" aria-label="偏好榜（对比均分）"></ol><div class="xu-cal" id="xuCal" aria-label="专家校准（结果回写权重）"></div><p id="xuHabit" class="xu-recall" aria-label="习惯（记忆合并）"></p><div class="xu-needs" id="xuNeeds" aria-label="需求状态"><div class="xu-need" data-need="hunger"><span>饥饿</span><i><b></b></i><em>0%</em></div><div class="xu-need" data-need="fatigue"><span>困倦</span><i><b></b></i><em>0%</em></div><div class="xu-need" data-need="boredom"><span>无聊</span><i><b></b></i><em>0%</em></div><div class="xu-need" data-need="bladder"><span>内急</span><i><b></b></i><em>0%</em></div></div><ol class="xu-log" id="xuLog" aria-label="最近到过的房间"></ol><p id="xuRecall" class="xu-recall"></p></section><hr><section class="solar" aria-label="四季日照"><label>跟随北京时间<input id="liveTime" type="checkbox" checked></label><label><b>四季日照</b><select id="season" aria-label="季节"><option>春分</option><option>夏至</option><option>秋分</option><option selected>冬至</option></select></label><label for="hour">时间（北京时间）</label><input type="range" id="hour" min="5" max="20" step=".25" value="11.5"><p id="sunRead" class="muted"></p><label>模拟邻楼遮挡<input id="obstacles" type="checkbox" checked></label><button id="context">楼栋方位示意</button><details><summary>校正窗向与楼间距</summary><label>客厅大窗方位角（°）<input id="orientation" type="number" min="0" max="359" value="180"></label><label>左前方 17 号楼距（米）<input id="seDistance" type="number" min="12" max="75" value="26"></label><label>右前方 19 号楼距（米）<input id="nwDistance" type="number" min="12" max="75" value="32"></label><p class="muted">以正北 0° 顺时针。楼距为模型到邻楼中心的示意距离，初值并非测量数据；截图只用于校正左右前方关系，窗向及相对角度为示意，楼层按每层 3 米估算。</p></details><p class="muted">25号楼 4/4F · 从客厅朝窗外看：左前方 17号楼 9F · 右前方 19号楼 19F<br><a href="https://ditu.amap.com/place/B0FFG2T9OM" target="_blank" rel="noopener">小区点位：高德地图</a> 38.941555°N，121.578805°E。非楼栋坐标。</p></section><hr><p class="muted">末张 P 户型图标注三室两厅一卫、约 100.07㎡；实景平台标注两室一厅、约 106㎡。模型以 P 户型图为布局依据，实景仅作装修参考；两套方案都不改墙。尺寸、层高和家具需现场复核。</p></aside><section class="stage" id="stage" aria-label="互动三维房屋模型"><div class="badge" id="badge">全屋 · 360° 鸟瞰</div><div class="tip" id="tip">拖动旋转 · 滚轮 / 双指缩放</div></section></main>
+.solar{background:#f2e9dc;padding:11px;border-radius:12px}.solar select,.solar input[type=number]{border:1px solid #d6c5b2;border-radius:6px;padding:4px;background:#fffaf4;color:inherit;width:72px}.solar label{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:5px 0}.solar input[type=range]{width:100%;accent-color:#93643e}.solar p{margin:5px 0}.solar details{margin-top:7px}canvas:focus-visible{outline:3px solid #bc8a50;outline-offset:-3px}.xu-why{margin:4px 0 0;font-size:11px;line-height:1.5;color:#8a6a4c}.xu-needs{display:grid;gap:4px;margin:8px 0 0}.xu-need{display:grid;grid-template-columns:34px 1fr 34px;align-items:center;gap:6px;font-size:11px;color:#5b4a3c}.xu-need i{display:block;height:6px;border:1px solid #d9c9b6;border-radius:3px;background:#fffaf4;overflow:hidden}.xu-need i b{display:block;height:100%;width:0;background:#bc8a50}.xu-need.full em{color:#b2543f}.xu-need em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:#8a6a4c}.xu-log{list-style:none;margin:8px 0 0;padding:0;font-size:11px;display:grid;gap:2px}.xu-log li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted #e2d5c3;padding-bottom:2px;color:#5b4a3c}.xu-log li span:first-child{font-variant-numeric:tabular-nums;color:#8a6a4c}.xu-recall{margin:6px 0 0;font-size:11px;color:#8a6a4c}.xu-votes{display:grid;gap:3px;margin:8px 0 0;padding-top:6px;border-top:1px dotted #e2d5c3}.xu-votes::before{content:'决策投票 · 6 位专家加权';font-size:10px;color:#9a8570;letter-spacing:.5px}.xu-vote{display:grid;grid-template-columns:34px 1fr 28px;align-items:center;gap:6px;font-size:10px;color:#6a5748}.xu-vote i{display:block;height:5px;border-radius:3px;background:#efe3d3;overflow:hidden}.xu-vote i b{display:block;height:100%;width:0;background:#8a9a7b}.xu-vote em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:#8a6a4c}.xu-plan{margin:6px 0 0;font-size:11px;color:#8a6a4c}.xu-chain{margin:4px 0 0;font-size:10px;color:#8a6a4c;line-height:1.5;font-variant-numeric:tabular-nums}.xu-chain b{font-weight:600;color:#6a5748}.xu-chain s{color:#b3a291}.xu-chain .esc{color:#b2543f}.xu-cal{display:grid;gap:2px;margin:6px 0 0;padding-top:6px;border-top:1px dotted #e2d5c3;font-size:10px;color:#6a5748}.xu-cal::before{content:'专家校准 · 结果回写权重';font-size:10px;color:#9a8570;letter-spacing:.5px}.xu-cal div{display:grid;grid-template-columns:34px 1fr 26px;align-items:center;gap:6px}.xu-cal i{display:block;height:4px;border-radius:2px;background:#efe3d3;overflow:hidden}.xu-cal i b{display:block;height:100%;width:0;background:#a8845e}.xu-cal em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:#8a6a4c}.xu-rank{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px;font-size:11px;color:#5b4a3c}.xu-rank::before{content:'偏好榜 · 对比均分';grid-column:1/-1;font-size:10px;color:#9a8570;letter-spacing:.5px}.xu-rank li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;border-bottom:1px dotted #e2d5c3;padding-bottom:2px}.xu-rank b{font-weight:600;color:#93643e;font-variant-numeric:tabular-nums}.xu-rank small{grid-column:1/-1;color:#9a8570;font-size:10px}.towerLabel{position:absolute;transform:translate(-50%,-110%);white-space:nowrap;pointer-events:none;background:#fff9ee;color:#3a2e25;padding:4px 7px;border-radius:7px;font-size:11px}</style></head><body><main><aside><small>CHUNLIU / INTERIOR STUDY</small><h1>春柳公园 · 360°</h1><p>P 户型 · 暖木色 × 鼠尾草绿<br>米白墙、橡木地板与亚麻软装</p><div class="modes"><button id="orbit" class="on">360° 鸟瞰</button><button id="top">正俯视</button><button id="spin">自动旋转</button></div><hr><p>同一户型，两种家具布置</p><div class="modes"><button id="study" class="on" aria-pressed="true">两卧＋衣帽书房</button><button id="third" aria-pressed="false">三卧</button></div><hr><p>选择房间，进入室内环视</p><div class="grid" id="rooms"></div><hr><section class="solar" aria-label="小xu的生活场景"><b>小xu的日常</b><p id="activityStatus" class="muted"></p><p id="xuWhy" class="xu-why"></p><div class="xu-votes" id="xuVotes" aria-label="决策投票（加权专家）"></div><p id="xuChain" class="xu-chain" aria-label="判定链（逐跳校验）"></p><p id="xuPlan" class="xu-plan" aria-label="自己预约的下一步"></p><ol class="xu-rank" id="xuRank" aria-label="偏好榜（对比均分）"></ol><div class="xu-cal" id="xuCal" aria-label="专家校准（结果回写权重）"></div><p id="xuHabit" class="xu-recall" aria-label="习惯（记忆合并）"></p><div class="xu-needs" id="xuNeeds" aria-label="需求状态"><div class="xu-need" data-need="hunger"><span>饥饿</span><i><b></b></i><em>0%</em></div><div class="xu-need" data-need="fatigue"><span>困倦</span><i><b></b></i><em>0%</em></div><div class="xu-need" data-need="boredom"><span>无聊</span><i><b></b></i><em>0%</em></div><div class="xu-need" data-need="bladder"><span>内急</span><i><b></b></i><em>0%</em></div></div><ol class="xu-log" id="xuLog" aria-label="最近到过的房间"></ol><p id="xuRecall" class="xu-recall"></p></section><hr><section class="solar" aria-label="四季日照"><label>跟随北京时间<input id="liveTime" type="checkbox" checked></label><label><b>四季日照</b><select id="season" aria-label="季节"><option>春分</option><option>夏至</option><option>秋分</option><option selected>冬至</option></select></label><label for="hour">时间（北京时间）</label><input type="range" id="hour" min="5" max="20" step=".25" value="11.5"><p id="sunRead" class="muted"></p><p id="weatherRead" class="muted" role="status">正在读取当地天气…</p><a class="muted" href="https://open-meteo.com/" target="_blank" rel="noopener">天气来源 · Open-Meteo</a><label>模拟邻楼遮挡<input id="obstacles" type="checkbox" checked></label><button id="context">楼栋方位示意</button><details><summary>校正窗向与楼间距</summary><label>客厅大窗方位角（°）<input id="orientation" type="number" min="0" max="359" value="180"></label><label>左前方 17 号楼距（米）<input id="seDistance" type="number" min="12" max="75" value="26"></label><label>右前方 19 号楼距（米）<input id="nwDistance" type="number" min="12" max="75" value="32"></label><p class="muted">以正北 0° 顺时针。楼距为模型到邻楼中心的示意距离，初值并非测量数据；截图只用于校正左右前方关系，窗向及相对角度为示意，楼层按每层 3 米估算。</p></details><p class="muted">25号楼 4/4F · 从客厅朝窗外看：左前方 17号楼 9F · 右前方 19号楼 19F<br><a href="https://ditu.amap.com/place/B0FFG2T9OM" target="_blank" rel="noopener">小区点位：高德地图</a> 38.941555°N，121.578805°E。非楼栋坐标。</p></section><hr><p class="muted">末张 P 户型图标注三室两厅一卫、约 100.07㎡；实景平台标注两室一厅、约 106㎡。模型以 P 户型图为布局依据，实景仅作装修参考；两套方案都不改墙。尺寸、层高和家具需现场复核。</p></aside><section class="stage" id="stage" aria-label="互动三维房屋模型"><div class="badge" id="badge">全屋 · 360° 鸟瞰</div><div class="tip" id="tip">拖动旋转 · 滚轮 / 双指缩放</div></section></main>
 <script>
 console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
@@ -208,6 +208,54 @@ function solarPosition(year,month,day,hr){
  return {az:(Math.atan2(east,north)/deg+360)%360, alt:Math.asin(up)/deg};
 }
 function direction(az,alt=0){const a=(az-value('#orientation')+180)*deg, h=alt*deg;return new T.Vector3(Math.sin(a)*Math.cos(h),Math.sin(h),-Math.cos(a)*Math.cos(h));}
+// Open-Meteo 날씨 코드와 구름량으로 실시간 장면의 채광을 조정한다.
+const weatherEndpoint=new URL('https://api.open-meteo.com/v1/cma');
+weatherEndpoint.search=new URLSearchParams({
+ latitude,longitude,current:'weather_code,cloud_cover,temperature_2m',timezone:'Asia/Shanghai'
+});
+let weather;
+let weatherError=false;
+let weatherPending=false;
+const weatherMaxAge=30*60*1000;
+const clearSky=new T.Color(0xe8e4dd);
+const overcastSky=new T.Color(0xb9c3ce);
+const nightSky=new T.Color(0x273348);
+
+function classifyWeather(code){
+ if(code===0)return {label:'晴',dim:0};
+ if(code>=1&&code<=3)return {label:code===3?'阴':'多云',dim:code===3?.84:0};
+ if(code===45||code===48)return {label:'雾',dim:.82};
+ if([71,73,75,77,85,86].includes(code))return {label:'下雪',dim:.78};
+ if([56,57,66,67].includes(code))return {label:'冻雨',dim:.86};
+ if([51,53,55,61,63,65,80,81,82].includes(code))return {label:'下雨',dim:.78};
+ if([95,96,99].includes(code))return {label:'雷暴',dim:.95};
+ return {label:'天气未知',dim:0};
+}
+async function refreshWeather(){
+ if(weatherPending)return;
+ weatherPending=true;
+ try{
+  const response=await fetch(weatherEndpoint,{signal:AbortSignal.timeout(9000),cache:'no-store'});
+  if(!response.ok)throw new Error('Weather HTTP '+response.status);
+  const {current}=await response.json();
+  if(!Number.isInteger(current?.weather_code)||!Number.isFinite(current.cloud_cover)||typeof current.time!=='string'){
+   throw new Error('Incomplete current weather');
+  }
+  const measuredAt=Date.parse(current.time+'+08:00');
+  const maxAge=weatherMaxAge+T.MathUtils.clamp(Number(current.interval)||0,0,3600)*1000;
+  if(!Number.isFinite(measuredAt)||Date.now()-measuredAt>maxAge||measuredAt-Date.now()>5*60000)throw new Error('Stale current weather');
+  weather={...classifyWeather(current.weather_code),
+   cloud:T.MathUtils.clamp(current.cloud_cover/100,0,1),temperature:current.temperature_2m,
+   observed:current.time,measuredAt,maxAge};
+  weatherError=false;
+ }catch{
+  weatherError=true;
+ }finally{
+  weatherPending=false;
+  shade();
+ }
+}
+
 function shade(){
  const live=$('#liveTime').checked;
  const now=beijingNow();
@@ -217,16 +265,30 @@ function shade(){
  const {az,alt}=solarPosition(now.year,live?now.month:month,live?now.day:day,hr);
  const night=alt<=0;
  roomLights.forEach(light=>{light.visible=night;});
- sun.position.copy(direction(az,alt).multiplyScalar(88));sun.intensity=alt>0?2.75*Math.min(1,.23+alt/23):0;
+ const local=weather&&Date.now()-weather.measuredAt<=weather.maxAge?weather:null;
+ const dim=live&&local?Math.max(local.cloud*.84,local.dim):0;
+ scene.background.copy(night?nightSky:clearSky);
+ if(!night)scene.background.lerp(overcastSky,dim);
+ const status=$('#weatherRead');
+ if(local){
+  const temperature=Number.isFinite(local.temperature)?' · '+local.temperature.toFixed(1)+' °C':'';
+  status.textContent=local.label+' · 云量 '+Math.round(local.cloud*100)+'%'+temperature
+   +' · '+local.observed.replace('T',' ')+' 北京时间'
+   +(weatherError?' · 暂用上次天气':'')+(live?'':' · 手动日照，暂停天气调光');
+ }else{
+  status.textContent=weatherError||weather?'实时天气暂不可用 · 仍按时间调整光线':'正在读取当地天气…';
+ }
+ sun.position.copy(direction(az,alt).multiplyScalar(88));sun.intensity=alt>0?2.75*Math.min(1,.23+alt/23)*(1-.84*dim):0;
  sun.color.setRGB(1,.72+Math.min(1,Math.max(0,alt/48))*.22,.47+Math.min(1,Math.max(0,alt/48))*.43);
- hemi.intensity=alt>0?1.22:.38;
+ sun.color.lerp(overcastSky,dim*.40);
+ hemi.intensity=alt>0?1.22-.42*dim:.38;
  // Both buildings face the living-room side. Offsets are schematic: the map has no scale or compass.
  for(const [item,offset,r] of [[leftTower,-45,value('#seDistance')],[rightTower,23,value('#nwDistance')]]){
    item.g.position.copy(direction(value('#orientation')+offset).multiplyScalar(r));item.g.rotation.y=0;
    item.g.visible=$('#obstacles').checked||contextMode;item.shell.castShadow=$('#obstacles').checked;
    item.shell.material=contextMode?neighborMat:invisible;item.display.visible=contextMode;
  }
- $('#sunRead').textContent=name+' · '+String(Math.floor(hr)).padStart(2,'0')+':'+String(Math.round(hr%1*60)).padStart(2,'0')+' 北京时间 · '+(alt>0?'太阳高度 '+alt.toFixed(1)+'° / 方位 '+az.toFixed(0)+'°':'夜间 · 室内灯光已开启');
+ $('#sunRead').textContent=name+' · '+String(Math.floor(hr)).padStart(2,'0')+':'+String(Math.round(hr*60)%60).padStart(2,'0')+' 北京时间 · '+(alt>0?'太阳高度 '+alt.toFixed(1)+'° / 方位 '+az.toFixed(0)+'°':'夜间 · 室内灯光已开启');
 }
 function syncSite(){
  site.visible=contextMode;ground.visible=!contextMode;
@@ -1202,7 +1264,7 @@ function animateActivity(dt,ms){
  }
 }
 showActivity(pickActivity());
-switchScheme(false);syncSite();let last=0;r.setAnimationLoop(ms=>{let dt=Math.min(.04,(ms-last)*.001);last=ms;if(spin)yaw+=dt*.25;animateActivity(dt,ms);animateReaction();animateMatch();if(mode==='inside'){cam.position.set(X(fx),1.54,Z(fz));cam.lookAt(X(fx)+Math.sin(yaw)*Math.cos(pitch),1.54+Math.sin(pitch),Z(fz)+Math.cos(yaw)*Math.cos(pitch));}else if(mode==='top'){
+switchScheme(false);syncSite();refreshWeather();setInterval(refreshWeather,600000);let last=0;r.setAnimationLoop(ms=>{let dt=Math.min(.04,(ms-last)*.001);last=ms;if(spin)yaw+=dt*.25;animateActivity(dt,ms);animateReaction();animateMatch();if(mode==='inside'){cam.position.set(X(fx),1.54,Z(fz));cam.lookAt(X(fx)+Math.sin(yaw)*Math.cos(pitch),1.54+Math.sin(pitch),Z(fz)+Math.cos(yaw)*Math.cos(pitch));}else if(mode==='top'){
  const half=dist*.35*Math.max(1,.76/cam.aspect);
  topCam.left=-half*cam.aspect;topCam.right=half*cam.aspect;
  topCam.top=half;topCam.bottom=-half;
