@@ -1452,16 +1452,16 @@ function showTripStatus(){
  const phase=trip.phase==='rise'?'正在起身':trip.phase==='walk'?'正在步行至':'已到达';
  $('#activityStatus').textContent=phase+' · '+room;
 }
-function nextActivity(reroute=false){
+function nextActivity(reroute=false,requested){
  const followUp=!reroute&&({toilet:'wash',sleep:'stretch'})[currentActivity];
- const key=followUp||pickActivity();
+ const key=requested||followUp||pickActivity();
  const oldTrip=reroute?transition:null;
  const outgoing=oldTrip
   ? oldTrip.index<oldTrip.returnUntil
    ? oldTrip.points.slice(oldTrip.index,oldTrip.returnUntil-1)
    : oldTrip.points.slice(oldTrip.returnUntil,oldTrip.index).reverse()
   : routes[currentActivity];
- const destination=[activities[key].x,activities[key].z];
+ const destination=key==='sleep'?routes.sleep[0]:[activities[key].x,activities[key].z];
  const points=followUp==='wash'?[[497,725],[496,747],[504,832],destination]
   : !oldTrip&&currentActivity==='tv'&&key==='window'?[[841,1525],[833,1632],[820,1690],destination]
   : [...outgoing,hall,...routes[key].slice().reverse(),destination];
@@ -1469,6 +1469,31 @@ function nextActivity(reroute=false){
   hesitate:xuChainView&&xuChainView.escalate?.72:1};
  if(transition.phase==='walk'){person.position.y=0;buildPose({pose:'stand'},true);}
  showTripStatus();
+}
+// 침대 가장자리에 앉은 뒤 매트리스 안쪽으로 몸을 돌려 눕는다.
+function settleOntoBed(trip){
+ const bed=activities.sleep;
+ const sitting=T.MathUtils.smoothstep(trip.elapsed,0,.85);
+ if(trip.elapsed<1.25){
+  person.position.set(X(T.MathUtils.lerp(routes.sleep[0][0],387,sitting)),.56*sitting,Z(bed.z));
+  body.position.y=.70*(1-sitting);
+  $('#activityStatus').textContent='主卧 · 在床边坐下';
+  return;
+ }
+ const lying=T.MathUtils.smoothstep(trip.elapsed,1.25,3.0);
+ if(!trip.bedPose){
+  trip.bedPose=true;
+  buildPose(bed);
+ }
+ person.position.set(X(T.MathUtils.lerp(387,bed.x,lying)),T.MathUtils.lerp(.56,bed.base,lying),Z(bed.z));
+ person.rotation.y=(1-lying)*Math.PI/2;
+ body.rotation.x=-lying*Math.PI/2;
+ body.position.y=.07*Math.sin(lying*Math.PI);
+ $('#activityStatus').textContent='主卧 · 转身躺下';
+ if(trip.elapsed>=3){
+  transition=null;
+  showActivity('sleep');
+ }
 }
 function animateActivity(dt,ms){
  xuAdvance(dt/3600);
@@ -1531,11 +1556,17 @@ function animateActivity(dt,ms){
    showTripStatus();
    trip.elapsed=0;
    person.rotation.y=to.angle;
-   buildPose(to);
-   if(to.pose==='lie')body.rotation.x=0;
+   if(trip.key==='sleep'){
+    buildPose({pose:'sit'});
+    person.rotation.y=Math.PI/2;
+   }else{
+    buildPose(to);
+    if(to.pose==='lie')body.rotation.x=0;
+   }
   }
   return;
  }
+ if(trip.key==='sleep'){settleOntoBed(trip);return;}
  const progress=T.MathUtils.smoothstep(trip.elapsed,0,.65);
  person.position.y=T.MathUtils.lerp(0,to.base,progress);
  if(to.pose==='sit')body.position.y=(1-progress)*.70;
@@ -1545,7 +1576,11 @@ function animateActivity(dt,ms){
   showActivity(trip.key);
  }
 }
-showActivity(pickActivity());
+const firstActivity=pickActivity();
+if(firstActivity==='sleep'){
+ showActivity('recline');
+ nextActivity(false,'sleep');
+}else showActivity(firstActivity);
 switchScheme(false);syncSite();refreshWeather();setInterval(refreshWeather,600000);let last=0;r.setAnimationLoop(ms=>{let dt=Math.min(.04,(ms-last)*.001);last=ms;if(spin)yaw+=dt*.25;animateActivity(dt,ms);animateLivingRoom();animateReaction();animateMatch();animateCooking();animateRoutines();if(mode==='inside'){cam.position.set(X(fx),1.54,Z(fz));cam.lookAt(X(fx)+Math.sin(yaw)*Math.cos(pitch),1.54+Math.sin(pitch),Z(fz)+Math.cos(yaw)*Math.cos(pitch));}else if(mode==='top'){
  const half=dist*.35*Math.max(1,.76/cam.aspect);
  topCam.left=-half*cam.aspect;topCam.right=half*cam.aspect;
