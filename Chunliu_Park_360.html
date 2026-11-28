@@ -1581,7 +1581,27 @@ if(firstActivity==='sleep'){
  showActivity('recline');
  nextActivity(false,'sleep');
 }else showActivity(firstActivity);
-switchScheme(false);syncSite();refreshWeather();setInterval(refreshWeather,600000);let last=0;r.setAnimationLoop(ms=>{let dt=Math.min(.04,(ms-last)*.001);last=ms;if(spin)yaw+=dt*.25;animateActivity(dt,ms);animateLivingRoom();animateReaction();animateMatch();animateCooking();animateRoutines();if(mode==='inside'){cam.position.set(X(fx),1.54,Z(fz));cam.lookAt(X(fx)+Math.sin(yaw)*Math.cos(pitch),1.54+Math.sin(pitch),Z(fz)+Math.cos(yaw)*Math.cos(pitch));}else if(mode==='top'){
+switchScheme(false);syncSite();refreshWeather();setInterval(refreshWeather,600000);
+// 렌더링 속도와 별개로 캐릭터와 카메라를 고정 시간 간격으로 갱신한다.
+const simulationStep=1/60;
+let lastFrame=null,accumulatedTime=0;
+function advanceScene(seconds,ms){
+ accumulatedTime+=T.MathUtils.clamp(seconds,0,.5);
+ while(accumulatedTime+1e-9>=simulationStep){
+  if(spin)yaw+=simulationStep*.25;
+  animateActivity(simulationStep,ms);
+  accumulatedTime-=simulationStep;
+ }
+}
+document.addEventListener('visibilitychange',()=>{
+ lastFrame=null;
+ accumulatedTime=0;
+});
+r.setAnimationLoop(ms=>{
+ const seconds=lastFrame===null?0:(ms-lastFrame)*.001;
+ lastFrame=ms;
+ if(!document.hidden)advanceScene(seconds,ms);
+animateLivingRoom();animateReaction();animateMatch();animateCooking();animateRoutines();if(mode==='inside'){cam.position.set(X(fx),1.54,Z(fz));cam.lookAt(X(fx)+Math.sin(yaw)*Math.cos(pitch),1.54+Math.sin(pitch),Z(fz)+Math.cos(yaw)*Math.cos(pitch));}else if(mode==='top'){
  const half=dist*.35*Math.max(1,.76/cam.aspect);
  topCam.left=-half*cam.aspect;topCam.right=half*cam.aspect;
  topCam.top=half;topCam.bottom=-half;
