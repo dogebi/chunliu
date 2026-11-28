@@ -86,7 +86,14 @@ function sofaStudy(){furniture(122,1101,Math.PI/2,study,b=>{b(0,.22,0,1.14,.34,.
 bed(199,1102,Math.PI/2,1.49,third,sage);panel(409,1146,-Math.PI/2,1.48,.48,2.23,pale,third);table(152,973,1.0,.42,.74,oak,third);
 // Kitchen, washbasin, shower and laundry.
 panel(628,706,Math.PI/2,1.74,.49,.87,pale);at(628,706,.903,.53,.069,1.75,porcelain);panel(803,686,-Math.PI/2,1.23,.43,.87,oak);at(803,686,.903,.46,.069,1.24,porcelain);at(628,727,.943,.34,.013,.48,steel);at(803,697,.945,.35,.015,.47,black);for(let j of [-1,1])cyl(803,697+j*12,.954,.065,.009,steel);
-at(628,825,1.03,.48,2.04,.52,steel);at(558,813,.45,.50,.89,.44,oak);at(558,813,.92,.55,.068,.49,porcelain);high.push(at(574,787,1.49,.45,.64,.035,steel));
+at(628,825,1.03,.48,2.04,.52,steel);
+const sinkFixture=new T.Group();
+sinkFixture.position.set(X(558),0,Z(813));
+scene.add(sinkFixture);
+const sinkCabinet=at(558,813,.45,.50,.89,.44,oak);
+const sinkCounter=at(558,813,.92,.55,.068,.49,porcelain);
+const mirrorFrame=at(574,787,1.49,.45,.64,.035,steel);
+high.push(mirrorFrame);
 const toiletFixture=new T.Group();
 toiletFixture.position.set(X(562),0,Z(695));
 scene.add(toiletFixture);
@@ -354,7 +361,7 @@ const activities={
  sleep:{label:'主卧 · 睡觉',x:308,z:1366,base:.75,angle:0,pose:'lie'},
  read:{label:'书房 · 看书',x:157,z:1022,base:.51,angle:Math.PI,pose:'sit',prop:'book'},
  eat:{label:'餐厅 · 坐着吃饭',x:742,z:1066,base:.50,angle:0,pose:'sit',prop:'food'},
- wash:{label:'卫生间 · 洗手照镜',x:559,z:856,base:0,angle:Math.PI,pose:'stand',prop:'wash'},
+ wash:{label:'卫生间 · 洗手照镜',x:515,z:814,base:0,angle:Math.PI/2,pose:'stand',prop:'wash'},
  coffee:{label:'餐厅 · 喝咖啡',x:742,z:1066,base:.50,angle:0,pose:'sit',prop:'coffee'},
  stretch:{label:'客厅 · 窗前伸懒腰',x:742,z:1700,base:0,angle:0,pose:'stand',prop:'stretch'},
  phone:{label:'餐厅 · 看手机',x:668,z:1066,base:.50,angle:0,pose:'sit',prop:'phone'},
@@ -370,7 +377,7 @@ const routes={
  toilet:[[527,695],[496,719],[496,747],[496,885],[496,1004]],
  cook:[[708,717],[683,759],[667,835],[655,862],[630,914],[548,935]],
  eat:[[742,1027],[620,1027],[550,1064]],
- wash:[[514,856],[496,885],[496,1004]],
+ wash:[[496,814],[496,885],[496,1004]],
  coffee:[[742,1027],[620,1027],[550,1064]],
  stretch:[[820,1690],[827,1325],[625,1280],[588,1230],[578,1120]],
  phone:[[668,1027],[620,1027],[550,1064]]
@@ -520,8 +527,8 @@ toiletFixture.rotation.y=-Math.PI/2;
 const sinkBasin=new T.Mesh(new T.TorusGeometry(.115,.025,10,24),porcelain);
 sinkBasin.rotation.x=-Math.PI/2;
 sinkBasin.position.set(X(558),.976,Z(815));scene.add(sinkBasin);
-at(558,796,1.065,.039,.19,.034,steel);
-at(558,805,1.146,.039,.030,.18,steel);
+const faucetBase=at(558,796,1.065,.039,.19,.034,steel);
+const faucetSpout=at(558,805,1.146,.039,.030,.18,steel);
 const tapWater=cyl(558,813,1.058,.012,.14,mat(0x9ce6fa,{transparent:true,opacity:.78,emissive:0x294c62}));
 const mirrorTarget=new T.WebGLRenderTarget(144,192);
 const mirrorCamera=new T.PerspectiveCamera(49,.75,.02,6);
@@ -530,6 +537,11 @@ mirrorCamera.lookAt(X(559),1.27,Z(856));
 const mirrorView=new T.Mesh(new T.PlaneGeometry(.43,.62),new T.MeshBasicMaterial({map:mirrorTarget.texture}));
 mirrorView.position.set(X(574),1.49,Z(789));
 scene.add(mirrorView);
+scene.add(mirrorCamera);
+for(const part of [sinkCabinet,sinkCounter,mirrorFrame,sinkBasin,faucetBase,faucetSpout,tapWater,mirrorView,mirrorCamera]){
+ sinkFixture.attach(part);
+}
+sinkFixture.rotation.y=-Math.PI/2;
 const sparkle=new T.Group();
 const sparkleMaterial=new T.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false});
 for(const angle of [0,Math.PI/2]){
@@ -610,7 +622,7 @@ function animateRoutines(){
   avatarFace.head.rotation.y=t>=4?.10*Math.sin(t*2.2):0;
   if(sparkle.visible){
    const pulse=Math.sin((t-8.2)/1.2*Math.PI);
-   sparkle.position.copy(person.position).add(new T.Vector3(.075,1.33,-.195));
+   sparkle.position.copy(person.position).add(new T.Vector3(.195,1.33,.075));
    sparkle.quaternion.copy(cam.quaternion);
    sparkle.scale.setScalar(.5+pulse);
    sparkleMaterial.opacity=pulse;
@@ -1469,7 +1481,7 @@ function nextActivity(reroute=false,requested){
    : oldTrip.points.slice(oldTrip.returnUntil,oldTrip.index).reverse()
   : routes[currentActivity];
  const destination=key==='sleep'?routes.sleep[0]:[activities[key].x,activities[key].z];
- const points=followUp==='wash'?[[497,725],[496,747],[504,832],destination]
+ const points=followUp==='wash'?[[497,725],[496,747],[496,814],destination]
   : !oldTrip&&currentActivity==='tv'&&key==='window'?[[841,1525],[833,1632],[820,1690],destination]
   : [...outgoing,hall,...routes[key].slice().reverse(),destination];
  transition={key,points,index:0,returnUntil:outgoing.length+1,phase:oldTrip||followUp==='wash'?'walk':'rise',elapsed:0,travel:0,speed:0,
