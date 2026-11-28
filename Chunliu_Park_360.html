@@ -255,7 +255,11 @@ for(const id of ['#orientation','#seDistance','#nwDistance','#obstacles'])$(id).
 $('#context').onclick=()=>{const next=!contextMode;set('orbit');contextMode=next;if(next){dist=100;yaw=Math.PI;pitch=.97;$('#badge').textContent='楼栋方位 · 面朝客厅窗外';}syncSite();};
 
 // 소황의 자세와 소품을 가구에 맞춰 장면에 배치한다.
-const yellow=mat(0xf4b83e), skin=mat(0xd7a87f), pants=mat(0x35434e);
+const suit=mat(0x263761), pants=mat(0x273553), lapel=mat(0x354b7b);
+const shirt=mat(0xf7f5ee), skin=mat(0xf0c39c), skinShade=mat(0xd59a77);
+const hairBase=mat(0x563220), hairLight=mat(0x74472e), hairDark=mat(0x3a2419);
+const leather=mat(0x593720), sole=mat(0x2d221b);
+const glasses=mat(0x16171b), iris=mat(0x533421), mouthInk=mat(0x774530);
 const screen=mat(0x4988b3,{emissive:0x285374,emissiveIntensity:.65});
 const person=new T.Group();scene.add(person);
 const body=new T.Group();person.add(body);
@@ -358,7 +362,7 @@ function animateReaction(){
   const size=.74+.48*rise;
   bubble.scale.set(size,size*.4,1);
   const lying=action.pose==='lie';
-  bubble.position.set(0,(lying?.55:action.pose==='sit'?1.02:1.84)+.30*rise,lying?-.55:0);
+  bubble.position.set(0,(lying?.62:action.pose==='sit'?1.13:1.94)+.30*rise,lying?-.55:0);
  }
  if(avatarFace){
   const blink=expression==='sleep'||(!transition&&idleTime>1&&idleTime%4.3<.13);
@@ -385,6 +389,11 @@ function showActivity(key){
  buildPose(action);
  xuRender();
 }
+function buildShoe(parent,x,y,z){
+ const uppers=bodySphere(parent,x,y-.017,z+.045,.077,leather);
+ uppers.scale.set(.96,.58,1.50);
+ box(x,y-.061,z+.045,.143,.020,.211,sole,parent);
+}
 function buildPose(action,walking=false){
  walkLegs.length=0;
  walkArms.length=0;
@@ -394,19 +403,62 @@ function buildPose(action,walking=false){
  const sitting=action.pose==='sit', lying=action.pose==='lie';
  const hip=sitting||lying?.10:walking?.80:.84;
  body.rotation.x=lying?-Math.PI/2:0;
- const torso=bodySphere(body,0,hip+.27,0,.225,yellow);torso.scale.set(.83,1.28,.59);
- bodySphere(body,0,hip+.61,.025,.155,skin);
- const hair=bodySphere(body,0,hip+.69,-.015,.145,walnut);hair.scale.y=.53;
- const eyes=[-.052,.052].map(x=>bodySphere(body,x,hip+.633,.166,.016,black));
+ const torso=bodySphere(body,0,hip+.27,0,.225,suit);
+ torso.scale.set(.90,1.28,.62);
+ box(0,hip+.28,.116,.158,.304,.054,shirt,body);
+ box(0,hip+.119,.107,.206,.032,.061,black,body);
+ box(0,hip+.119,.143,.043,.024,.010,steel,body);
+ bodySphere(body,0,hip+.491,0,.092,skin).scale.y=.65;
+ for(const side of [-1,1]){
+  const fold=box(side*.087,hip+.354,.153,.044,.192,.021,lapel,body);
+  fold.rotation.z=side*-.22;
+  box(side*.039,hip+.421,.152,.066,.069,.024,shirt,body).rotation.z=side*.48;
+ }
+ const head=new T.Group();
+ head.position.set(0,hip+.625,.012);
+ body.add(head);
+ bodySphere(head,0,0,0,.208,skin).scale.set(.96,1,.85);
+ bodySphere(head,0,-.065,.032,.175,skin).scale.set(.90,.82,.84);
+ for(const side of [-1,1]){
+  bodySphere(head,side*.185,-.018,-.007,.049,skin).scale.set(.63,1,.67);
+  bodySphere(head,side*.201,-.021,.018,.024,skinShade).scale.set(.50,1,.65);
+ }
+ bodySphere(head,0,.101,-.020,.211,hairBase).scale.set(1.01,.70,.96);
+ bodySphere(head,0,.015,-.108,.180,hairDark).scale.set(1.07,.88,.53);
+ for(const [x,y,z,w,h,d,angle,tone] of [
+  [-.103,.134,.091,.164,.079,.133,.36,hairBase],
+  [-.039,.169,.115,.157,.070,.079,.38,hairLight],
+  [.061,.181,.110,.139,.058,.079,-.20,hairBase],
+  [.137,.126,.101,.073,.086,.084,-.39,hairLight],
+  [-.147,.071,.130,.054,.098,.055,-.37,hairDark],
+  [.157,.077,.126,.051,.088,.048,.40,hairDark],
+ ]){
+  const tuft=bodySphere(head,x,y,z,1,tone);
+  tuft.scale.set(w,h,d);tuft.rotation.z=angle;
+ }
+ const eyes=[];
+ for(const side of [-1,1]){
+  const x=side*.087;
+  const eye=new T.Group();eye.position.set(x,-.007,.170);head.add(eye);eyes.push(eye);
+  bodySphere(eye,0,0,0,.048,shirt).scale.set(1.14,.70,.31);
+  bodySphere(eye,0,.003,.014,.023,iris).scale.set(.93,1.09,.48);
+  bodySphere(eye,-.008,.012,.023,.007,shirt);
+  box(x,.049,.168,.080,.017,.028,hairDark,head).rotation.z=side*.09;
+  for(const dy of [-.034,.034])box(x,-.007+dy,.197,.131,.014,.020,glasses,head);
+  for(const dx of [-.060,.060])box(x+dx,-.007,.197,.013,.060,.020,glasses,head);
+  box(side*.159,.010,.110,.016,.015,.146,glasses,head);
+ }
+ box(0,.006,.199,.054,.014,.019,glasses,head);
+ bodySphere(head,0,-.052,.173,.033,skinShade).scale.set(.75,.86,1.03);
  const mouths=new Map();
- for(const [name,curve] of [['neutral',0],['happy',-.020],['sad',.019]]){
+ for(const [name,curve] of [['neutral',0],['happy',-.024],['sad',.023]]){
   const path=new T.QuadraticBezierCurve3(
-   new T.Vector3(-.042,hip+.574,.171),
-   new T.Vector3(0,hip+.574+curve,.192),
-   new T.Vector3(.042,hip+.574,.171)
+   new T.Vector3(-.045,-.102,.164),
+   new T.Vector3(0,-.102+curve,.181),
+   new T.Vector3(.045,-.102,.164)
   );
-  const mesh=new T.Mesh(new T.TubeGeometry(path,8,.006,6,false),black);
-  mesh.visible=name==='neutral';body.add(mesh);mouths.set(name,mesh);
+  const mouth=new T.Mesh(new T.TubeGeometry(path,8,.006,6,false),mouthInk);
+  mouth.visible=name==='neutral';head.add(mouth);mouths.set(name,mouth);
  }
  avatarFace={eyes,mouths};
  for(const side of [-1,1]){
@@ -424,12 +476,12 @@ function buildPose(action,walking=false){
    leg.add(shin);shin.add(shoe);
    limb(leg,[x,0,0],[x,-.38,0],.075,pants);
    limb(shin,[x,0,0],[x,-.36,0],.060,pants);
-   box(x,-.025,.045,.13,.075,.19,black,shoe);
+   buildShoe(shoe,x,0,0);
    walkLegs.push({leg,shin,shoe});
   }else{
    limb(leg,[x,0,0],[x,knee[1]-hip,knee[2]],.075,pants);
    limb(leg,[x,knee[1]-hip,knee[2]],[x,foot[1]-hip,foot[2]],.060,pants);
-   box(x,foot[1]-hip-.025,foot[2]+.045,.13,.075,.19,black,leg);
+   buildShoe(leg,x,foot[1]-hip,foot[2]);
   }
   const arm=new T.Group();
   arm.position.y=hip+.40;
@@ -438,8 +490,10 @@ function buildPose(action,walking=false){
   const elbow=[side*.23,-.20,.12];
   const reaching=!!action.prop;
   const hand=[side*.14,reaching?-.15:-.36,reaching?.31:.18];
-  limb(arm,[side*.15,0,0],elbow,.066,yellow);
-  limb(arm,elbow,hand,.048,skin);
+  limb(arm,[side*.15,0,0],elbow,.072,suit);
+  const cuff=elbow.map((value,index)=>value+(hand[index]-value)*.82);
+  limb(arm,elbow,cuff,.060,suit);
+  limb(arm,cuff,hand,.047,shirt);
   bodySphere(arm,...hand,.054,skin);
  }
  if(action.prop==='phone'||action.prop==='remote'){
